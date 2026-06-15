@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body{width:380px;background:#0f172a;color:#e2e8f0;padding:14px}
+h1{font-size:13px;color:#fbbf24;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.sub{font-size:10px;color:#94a3b8;margin-bottom:12px;line-height:1.4}
+.section{margin-bottom:10px}
+.section-title{font-size:10px;color:#a78bfa;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;display:flex;justify-content:space-between}
+.dropzone{border:1.5px dashed #475569;border-radius:6px;padding:14px 10px;text-align:center;cursor:pointer;background:#1e293b40;transition:.15s}
+.dropzone:hover{border-color:#a78bfa;background:#a78bfa10}
+.dropzone-text{font-size:10px;color:#e2e8f0;font-weight:500}
+.dropzone-hint{font-size:9px;color:#64748b;margin-top:2px}
+.dropzone input{display:none}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
+.thumb{position:relative;aspect-ratio:1;background:#1e293b;border:1px solid #334155;border-radius:4px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .x{position:absolute;top:1px;right:1px;background:rgba(239,68,68,0.9);color:#fff;border:none;width:14px;height:14px;border-radius:2px;font-size:9px;cursor:pointer;line-height:1}
+.status{font-size:10px;color:#94a3b8;background:#1e293b;border:1px solid #334155;border-radius:5px;padding:7px 10px;margin-top:8px;min-height:36px;line-height:1.4;font-family:'Fira Code',monospace}
+.status.warn{color:#fbbf24;border-color:#fbbf2440}
+.status.ok{color:#22c55e;border-color:#22c55e40}
+.status.err{color:#ef4444;border-color:#ef444440}
+.run-btn{width:100%;background:#fbbf24;color:#0f172a;border:none;padding:10px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;margin-top:8px;transition:.15s}
+.run-btn:hover{box-shadow:0 0 10px #fbbf24aa}
+.run-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.row{display:flex;gap:6px;align-items:center;font-size:10px;color:#94a3b8;font-family:'Fira Code',monospace}
+.pill{background:#1e293b;padding:2px 6px;border-radius:3px;border:1px solid #334155}
+.prompt-box{background:#1e293b;border:1px solid #334155;border-radius:4px;padding:6px 8px;font-size:10px;color:#fbbf24;font-family:'Fira Code',monospace;margin-top:4px}
+.tab-info{font-size:9px;color:#64748b;margin-top:6px;font-style:italic}
+</style>
+</head>
+<body>
+
+<h1>
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+  Flow Batch
+</h1>
+<div class="sub">Mở tab labs.google/flow (đã đăng nhập) rồi click Run.</div>
+
+<div class="section">
+  <div class="section-title"><span>Ảnh sản phẩm</span><span id="productCount">0</span></div>
+  <label class="dropzone" for="productInput">
+    <div class="dropzone-text">Click chọn / kéo thả</div>
+    <div class="dropzone-hint">1 ảnh sản phẩm chính</div>
+    <input type="file" id="productInput" accept="image/*">
+  </label>
+  <div id="productThumbs" class="thumbs"></div>
+</div>
+
+<div class="section">
+  <div class="section-title"><span>Ảnh listing</span><span id="listingCount">0</span></div>
+  <label class="dropzone" for="listingInput">
+    <div class="dropzone-text">Click chọn / kéo thả</div>
+    <div class="dropzone-hint">Nhiều ảnh listing — mỗi cái 1 generation</div>
+    <input type="file" id="listingInput" accept="image/*" multiple>
+  </label>
+  <div id="listingThumbs" class="thumbs"></div>
+</div>
+
+<div class="section">
+  <div class="section-title"><span>Prompt</span></div>
+  <div class="prompt-box" id="promptText">Thay sản phẩm ở ảnh 1 vào sản phẩm ở ảnh 2</div>
+</div>
+
+<div class="row">
+  <span class="pill" id="pairCount">0 pairs</span>
+  <span class="pill" id="tabPill">No Flow tab</span>
+</div>
+
+<div id="status" class="status">Chọn ảnh để bắt đầu.</div>
+
+<button id="runBtn" class="run-btn" disabled>Start Batch</button>
+
+<div class="tab-info">Lưu ý: extension chạy IN-PAGE ở tab Flow đang mở. Giữ tab focus khi đang chạy.</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

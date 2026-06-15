@@ -1,0 +1,77 @@
+PROMPT: B2 - GENERATE PERSON PHOTO
+
+Muc dich:
+- Tao anh chan dung Person A/B lam reference identity cho B5 va A+.
+- Anh can that, tu nhien, khong plastic, khong stock-photo.
+
+PROMPT TEMPLATE:
+
+GAZE LOCK - READ FIRST:
+The subject MUST look STRAIGHT INTO THE CAMERA.
+Direct frontal eye contact with the viewer.
+Both eyes fully visible, pupils centered, engaged with the lens.
+Never profile, side-view, 3-quarter looking away, looking down, eyes closed, or glancing off-frame.
+This is a hero portrait composition with the person facing the camera.
+
+Raw unretouched RAW photo.
+NOT AI-generated, NOT stock photo, NOT CGI.
+
+Subject:
+{PERSON_DESCRIPTION}
+
+The subject is looking straight at the camera.
+
+CAMERA / LIGHTING:
+- Shot on a good iPhone or mirrorless camera.
+- Natural light.
+- Soft window light or ambient indoor light.
+- Gentle shadows.
+- Candid unposed feel.
+- Not studio glamour.
+
+SKIN REALISM:
+- Healthy natural skin.
+- Subtly visible pores and gentle texture variation.
+- Clear healthy skin tone, even, fresh, well-rested.
+- No acne, no pimples, no breakouts, no red blotches, no dark eye-bags, no scars.
+- Tiny fine expression lines are OK.
+- No airbrushed plastic.
+
+HAIR:
+- Natural hair.
+- Subtle individual strands visible.
+- Lightly tousled or lived-in.
+- Not stiff, not messy.
+
+FACIAL FEATURES:
+- Slight natural asymmetry.
+- Real human face, not a mathematically perfect 3D model.
+- Pleasant and warm, not idealized magazine-cover.
+
+EXPRESSION:
+- Direct, confident eye contact.
+- Authentic warmth.
+- Natural mouth shape.
+- Teeth healthy natural white if visible.
+
+CLOTHING:
+- Real fabric.
+- Slight natural folds.
+- Not crisply perfect, not crumpled.
+
+ABSOLUTELY AVOID:
+- Smooth waxy skin.
+- Glowing teeth.
+- Airbrushed look.
+- CGI / rendered / doll-like / uncanny valley.
+- Magazine-cover idealism.
+- Instagram filter.
+- Over-aged or unhealthy look.
+- Visible acne, pimples, red blotches, heavy under-eye bags, sickly tone.
+
+Output:
+- Single subject photo.
+- No text overlays.
+- No graphics.
+- No watermarks.
+

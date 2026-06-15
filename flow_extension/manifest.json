@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Flow Batch — POD Listing",
+  "version": "1.0.0",
+  "description": "Batch automate Google Flow: upload product + listings into a new project then queue generations.",
+  "permissions": ["storage", "scripting", "activeTab"],
+  "host_permissions": ["https://labs.google/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Flow Batch"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://labs.google/*"],
+      "js": ["content.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://labs.google/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["content.js"],
+      "matches": ["https://labs.google/*"]
+    }
+  ]
+}

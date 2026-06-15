@@ -1,0 +1,1100 @@
+TAI LIEU LOGIC LUONG WORKFLOW - LISTING IMAGES
+Project: Zecom AutoAgents / image-creation tool
+Nguon doc chinh:
+- dashboard_inner.html: giao dien tab Listing Images -> Workflow
+- dashboard.js: logic UI, state, prompt, goi API text/image, gallery
+- amazon-ads-mcp-v4.js: server endpoint scrape, proxy image, Flow, gallery
+- scrape_listing.py: scraper Python duoc server goi
+
+============================================================
+1. TONG QUAN LUONG WORKFLOW
+============================================================
+
+Workflow la luong tao bo anh Listing Images, gom cac buoc:
+
+B1 Script:
+- Lay data doi thu tu Amazon/Etsy.
+- Lay data nha cung cap/supplier de co specs that cua san pham.
+- Tom tat review khach hang neu scraper lay duoc review.
+- Goi AI text de tao "Generated Analysis" gom Audience + script tung loai anh.
+- Tu goi tiep AI text de goi y Person A / Person B cho B2.
+
+B2 Person:
+- Nguoi dung nhap/upload/generate anh nhan vat.
+- POD: Person A = Gift Receiver, Person B = Gift Giver.
+- FBA: Person A = Main User / Installer, Person B = Beneficiary / Bystander.
+- Anh Person A/B duoc luu vao state de dung lam reference o B5 va A+.
+
+B3 Product:
+- Tao/upload anh san pham main/product-only tren nen trang.
+- Co the generate tu prompt thu cong.
+- Co the generate tu competitor main image da scrape o B1.
+- Anh product duoc luu vao state de dung lam reference o B5, A+, Flow.
+
+B4 Prompts:
+- Nap script tu B1 vao textarea.
+- Goi AI text de chuyen script thanh 6 prompt listing image:
+  1. USP
+  2. Before-After
+  3. Comparison
+  4. Features / Benefits
+  5. Product Details
+  6. Custom Guide
+- Tao/quan ly prompt A+ Content:
+  1. Pain
+  2. Solution + Functions
+  3. Paradise / Benefits
+  4. Close-up Details
+  5. Installation Guide
+  6. Warranty / Care
+- Co phan tao cinematic video script rieng tu context hien co.
+
+B5 Generate:
+- Dung prompt B4 + anh Person A/B + anh Product de generate tung anh listing.
+- Co the generate tung anh, generate all, edit/re-generate tung anh.
+- Co the day prompts sang Google Flow extension.
+- Co the generate A+ desktop/mobile, tung slot hoac tat ca.
+
+Gallery:
+- Luu run hien tai vao server disk.
+- Xem lai run da luu.
+- Download ZIP.
+- Delete run.
+
+============================================================
+2. STATE CHINH DUOC WORKFLOW DUNG
+============================================================
+
+_wfProductType:
+- Gia tri "pod" hoac "fba".
+- Quyet dinh prompt template, role Person A/B, rule tung anh.
+- Lay tu URL query ?ws=pod / ?ws=fba hoac localStorage.
+
+_wfWorkspaceCache:
+- Cache state cua workspace POD/FBA khi switch trong cung tab.
+- Luu input text, anh person/product, generated images, A+ images, imported A+ script.
+
+_wfCompetitorMainImage:
+- URL anh main dau tien scrape tu competitor.
+- Dung o B3 nut "generate from competitor".
+
+_wfRawReviews:
+- Mang review raw scrape duoc tu competitor.
+- Dung de hien raw review va gui AI tom tat.
+
+_wfReviewInsights:
+- JSON insight tu review sau khi AI tom tat.
+- Duoc chen vao prompt B1 khi generate script.
+
+_wfPersonADataUrl:
+- Anh Person A data URL.
+- POD: gift receiver / nhan qua.
+- FBA: main user / installer.
+
+_wfPersonBDataUrl:
+- Anh Person B data URL.
+- POD: gift giver / nguoi tang.
+- FBA: beneficiary / bystander.
+
+_wfProductDataUrl:
+- Anh product/main image data URL tu B3.
+- Reference quan trong nhat cho B5/A+.
+
+_wfGeneratedImages:
+- Object chua anh listing da generate.
+- Key: usp, ba, comp, feat, detail, guide.
+
+_wfAplusImages:
+- Object { desk: [], mob: [] }.
+- Luu anh A+ desktop va mobile tung slot.
+
+_wfAplusImports:
+- Mang 6 phan tu.
+- Neu user paste script A+ theo "Image 1/Anh 1..." thi text import se override prompt/narrative cua slot tuong ung.
+
+============================================================
+3. WORKSPACE POD / FBA
+============================================================
+
+Nut workspace:
+- POD (Personalized)
+- FBA (Standard)
+
+switchProductType(type):
+- Neu doi type, snapshot workspace hien tai vao _wfWorkspaceCache.
+- Restore workspace moi tu cache neu co, neu khong thi workspace trong.
+- Set _wfProductType.
+- Save type vao localStorage.
+- Doi document title thanh [POD] hoac [FBA].
+- Cap nhat label B2:
+  POD:
+  - A = Gift Receiver (primary)
+  - B = Gift Giver (secondary)
+  FBA:
+  - A = Main User / Installer
+  - B = Beneficiary / Bystander
+- Cap nhat placeholder prompt Person A/B.
+- Cap nhat A+ image count hien/an slot theo config.
+
+Y nghia:
+- Cung mot dashboard co the lam 2 style san pham.
+- POD tap trung qua tang / personalized.
+- FBA tap trung san pham standard / use-case / installation / benefit.
+
+============================================================
+4. DIEU HUONG STEP
+============================================================
+
+switchWfStep(btn):
+- Click truc tiep button B1/B2/B3/B4/B5/Gallery.
+- Doi style active button.
+- An tat ca .wf-panel.
+- Hien panel theo data-ws cua button.
+
+wfNextStep(stepId):
+- Dung khi bam nut Next/Back.
+- Doi active step.
+- An/hien panel.
+- Neu sang B3:
+  - Tu copy wfOut_main tu B1 vao wfProductPrompt neu product prompt dang trong.
+- Neu sang B5:
+  - Goi wfUpdateB5Refs() de hien thumbnail Person/Product reference.
+
+Hook Gallery:
+- Code wrap wfNextStep.
+- Neu stepId = wf-gallery thi tu goi wfLoadGallery().
+
+============================================================
+5. B1 - COMPETITOR ANALYSIS -> IMAGE SCRIPT
+============================================================
+
+Giao dien B1 co 2 nguon nhap:
+
+COMPETITOR URL:
+- Input: wfScrapeUrl.
+- Chi chap nhan URL co "amazon." hoac "etsy.com".
+- Button Scrape goi wfScrapeUrl().
+
+SUPPLIER URL:
+- Input: wfSupplierUrl.
+- Dung de lay facts san pham: size, material, weight, dimensions, specs.
+- Button Scrape goi wfScrapeSupplier().
+
+5.1 Scrape competitor - wfScrapeUrl()
+
+Kiem tra:
+- Neu URL trong -> bao "Enter a URL".
+- Neu khong phai Amazon/Etsy -> bao "Only Amazon/Etsy".
+
+Goi API:
+- GET /api/scrape_listing?url=...
+
+Server:
+- amazon-ads-mcp-v4.js spawn:
+  python scrape_listing.py <listingUrl>
+- Timeout 90s.
+- Python tra JSON.
+
+Data mong doi tu scraper:
+- ok
+- platform
+- title
+- url
+- bullets[]
+- description
+- aplus_text[]
+- images[]
+- aplus_images[]
+- reviews[]
+- overall_rating
+- total_reviews
+
+Sau khi co data:
+- Format vao textarea wfCompetitorInfo:
+  PRODUCT TITLE
+  LINK
+  BULLET POINTS
+  PRODUCT DESCRIPTION
+  A+ CONTENT TEXT
+- Lay images[0] luu vao _wfCompetitorMainImage.
+- Enable nut B3 "Generate from competitor" neu co main image.
+- Hien thanh preview images:
+  - listing images vien tim
+  - A+ images vien vang
+- Neu co reviews:
+  - Luu vao _wfRawReviews.
+  - Hien raw reviews.
+  - Tu dong goi wfSummarizeReviews().
+- Status hien thong ke: platform, bullets, imgs, A+, reviews.
+
+5.2 Summarize reviews - wfSummarizeReviews()
+
+Dieu kien:
+- Can _wfRawReviews co data.
+
+Noi dung prompt:
+- Gui top reviews vao AI text.
+- Bat buoc output STRICT JSON.
+- Tat ca value phai bang tieng Anh.
+- JSON keys:
+  love
+  worry
+  use_cases
+  emotional_language
+  visual_cues
+  audience_hints
+  image_script_recommendations
+
+Sau khi AI tra ve:
+- Parse JSON.
+- Luu vao _wfReviewInsights.
+- Hien panel summary.
+- _wfReviewInsightsBlock() se chen insights nay vao prompt tao script B1.
+
+5.3 Scrape supplier - wfScrapeSupplier()
+
+Goi API:
+- GET /api/scrape_supplier?url=...
+
+Server:
+- amazon-ads-mcp-v4.js spawn:
+  python scrape_listing.py <supplierUrl> --mode=supplier
+- Timeout 120s.
+
+Data mong doi:
+- title
+- url
+- specs[]
+- size_options[]
+- description
+- raw_lines[]
+- images[]
+
+Sau khi co data:
+- Format vao textarea wfMyProductInfo voi marker:
+  === AUTO-FILLED FROM SUPPLIER ===
+- Bao gom:
+  PRODUCT TITLE
+  SUPPLIER LINK
+  PRODUCT SPECS
+  SIZE OPTIONS
+  SUPPLIER DESCRIPTION
+  SPEC SNIPPETS
+- Neu textarea da co noi dung user viet truoc marker thi giu lai phan user.
+
+Y nghia:
+- Competitor = marketing/audience/messaging.
+- Supplier = facts that cua san pham.
+- Prompt B1 co rule bat buoc khong nham lan 2 nguon nay.
+
+5.4 Generate Script - wfGenerateScript()
+
+Dieu kien:
+- wfCompetitorInfo khong duoc trong.
+
+Flow:
+- Clear cac output panel cu.
+- Neu _wfProductType = fba:
+  - Dung _wfBuildScriptPromptFBA(comp, myProd).
+- Neu _wfProductType = pod:
+  - Dung _wfBuildScriptPromptPOD(comp, myProd).
+- Goi _wfCallTextAPI(prompt).
+
+AI text model:
+- Lay tu config cfgModelTextGen.
+- Neu model bat dau bang gemini:
+  - Goi Google Generative Language API.
+- Neu khong:
+  - Goi OpenAI Chat Completions.
+- Co timeout 180s.
+- Track cost local.
+
+Format AI bat buoc:
+- Cac section bat dau bang:
+  ===SECTION:AUDIENCE===
+  ===SECTION:MAIN===
+  ===SECTION:USP===
+  ===SECTION:BEFORE_AFTER===
+  ===SECTION:COMPARISON===
+  ===SECTION:FEATURES===
+  ===SECTION:DETAILS===
+  ===SECTION:CUSTOM_GUIDE===
+
+wfParseScriptSections(text):
+- Parse cac section tren.
+- Fill vao textarea:
+  AUDIENCE -> wfOut_audience
+  MAIN -> wfOut_main
+  USP -> wfOut_usp
+  BEFORE_AFTER -> wfOut_ba
+  COMPARISON -> wfOut_comp
+  FEATURES -> wfOut_feat
+  DETAILS -> wfOut_detail
+  CUSTOM_GUIDE -> wfOut_guide
+- Neu AI khong theo format thi dua toan bo text vao wfOut_audience.
+
+5.5 Auto-suggest Person A/B sau B1
+
+Sau khi Generate Script thanh cong:
+- Lay audience tu wfOut_audience.
+- Neu Person A hoac B prompt dang trong:
+  - Goi AI text lan nua de tao 2 mo ta nhan vat.
+
+Role prompt:
+- POD:
+  Person A = Gift Receiver
+  Person B = Gift Giver
+- FBA:
+  Person A = Main User / Installer
+  Person B = Beneficiary / Bystander
+
+Rule trong code hien tai:
+- Bat buoc ca A va B la White / Caucasian American.
+- A va B phai khac nhau it nhat 2 diem: tuoi, gioi tinh, body type, hair...
+- Output format:
+  ===PERSON_A===
+  ...
+  ===PERSON_B===
+  ...
+
+Sau khi AI tra ve:
+- Parse PERSON_A/PERSON_B.
+- Fill vao wfPersonPromptA / wfPersonPromptB neu dang trong.
+- Neu parse fail thi bo qua va user nhap tay.
+
+============================================================
+6. B2 - GENERATE PERSON PHOTO
+============================================================
+
+Input:
+- wfPersonPromptA
+- wfPersonPromptB
+- File upload Person A/B.
+- Dropdown model rieng cho B2: wfB2ImageGenModel.
+
+Model B2:
+- _wfGetB2Model() doc dropdown hoac localStorage.
+- Default: gemini-3-pro-image-preview.
+- wfSaveB2Model() luu vao IMG_CONFIG_KEY.
+
+Upload person:
+- wfPreviewUpload(input, previewId, placeholderId)
+- Doc file bang FileReader.
+- Hien preview.
+- Resize max 1024px bang _wfResizeImage().
+- Luu vao:
+  - _wfPersonADataUrl neu preview A
+  - _wfPersonBDataUrl neu preview B
+  - _wfProductDataUrl neu preview Product
+
+Generate person - wfGeneratePerson(role):
+- role = "a" hoac "b".
+- Lay prompt tu wfPersonPromptA/B.
+- Tao antiPlasticPrompt rat dai:
+  - Person nhin thang camera.
+  - Raw/unretouched photo.
+  - Natural light.
+  - Healthy clear skin, co texture nhung khong acne/breakout.
+  - Natural hair, asymmetry, realistic.
+  - No text/watermark.
+- Goi _wfCallImageAPI(prompt, ..., forceModel=b2Model, opts={forceResolution:'1K', quality:'medium'}).
+- Sau khi co image:
+  - Hien preview.
+  - Resize max 1024.
+  - Luu vao _wfPersonADataUrl hoac _wfPersonBDataUrl.
+
+Y nghia B2:
+- Tao "casting" cho nhan vat.
+- Face reference se duoc lock trong B5/A+ de giu identity.
+
+============================================================
+7. B3 - GENERATE PRODUCT IMAGE
+============================================================
+
+Input:
+- wfProductPrompt.
+- Optional wfProductSize duoc cac refPrefix doc lam scale anchor.
+- File upload product.
+- Nut generate product.
+- Nut generate from competitor sau khi B1 scrape co _wfCompetitorMainImage.
+
+7.1 Generate product - wfGenerateProduct()
+
+Dieu kien:
+- wfProductPrompt khong trong.
+
+Prompt them rule:
+- Generate ONLY the product itself.
+- Clean white background.
+- NO people.
+- NO lifestyle scene.
+- NO props.
+- Product fills >85% frame.
+- For Amazon MAIN listing image.
+
+Goi:
+- _wfCallImageAPI(productPrompt + config suffix).
+
+Sau khi co image:
+- Hien preview.
+- Luu _wfProductDataUrl.
+
+7.2 Generate product from competitor - wfGenerateProductFromCompetitor()
+
+Dieu kien:
+- _wfCompetitorMainImage phai co tu B1.
+
+Flow:
+- Goi server proxy:
+  GET /api/proxy_image?url=<competitor image>
+- Server tai anh ngoai, voi Amazon se thu rewrite max-resolution.
+- Server tra dataUrl.
+- Prompt:
+  - Reference image la competitor.
+  - Chi dung de inspiration ve category/style/angle.
+  - Tao version cua minh khac competitor.
+  - Output product-only white background.
+- Goi _wfCallImageAPI(prompt, refs=[competitorDataUrl]).
+- Luu vao _wfProductDataUrl.
+
+Y nghia B3:
+- Tao anh product ground truth.
+- Product image la reference uu tien cao nhat cho B5/A+.
+
+============================================================
+8. B4 - GENERATE IMAGE PROMPTS
+============================================================
+
+8.1 Load from B1 - wfLoadScript()
+
+Lay cac output B1:
+- wfOut_main
+- wfOut_usp
+- wfOut_ba
+- wfOut_comp
+- wfOut_feat
+- wfOut_detail
+- wfOut_guide
+
+Ghep vao wfScriptInput theo format:
+=== MAIN ===
+...
+=== USP ===
+...
+
+8.2 Generate All Prompts - wfGeneratePrompts()
+
+Dieu kien:
+- wfScriptInput khong trong.
+
+Prompt gui AI:
+- Doi AI tao 6 prompt image generation.
+- Output ONLY prompts separated by ---SPLIT---.
+- Thu tu bat buoc:
+  1. USP
+  2. Before-After
+  3. Comparison
+  4. Features/Benefits
+  5. Product Details
+  6. Custom Guide
+
+Rule chung:
+- Cung product description, same product physical shape.
+- Cung color palette.
+- Cung visual style.
+- Cung font Montserrat.
+- Person A face reference se attach luc generate, prompt chi goi "referenced main protagonist".
+- Person B neu co thi mo ta bang role, khong mo ta lai face.
+
+Rule POD:
+- Lifestyle background cho tat ca anh tru main/product.
+- Gift receiver/giver mapping.
+- Before/After: receiver sad without product -> happy with product.
+- Comparison: non-custom substitute vs custom product.
+- Custom guide: giver upload/design, receiver receive.
+
+Rule FBA:
+- Main image pure white, product only.
+- User/installer/beneficiary role.
+- Before/After: same user sad without product -> happy with product.
+- Comparison: generic product vs our product.
+- Custom guide: installation steps.
+- English on-image text only.
+- Avoid Amazon restricted claims.
+
+Sau khi AI tra:
+- Split text.
+- Fill vao:
+  wfPrompt_usp
+  wfPrompt_ba
+  wfPrompt_comp
+  wfPrompt_feat
+  wfPrompt_detail
+  wfPrompt_guide
+
+8.3 A+ Content Prompts
+
+WF_APLUS_B4_MAP:
+- Slot 0 Pain -> base tu wfPrompt_ba.
+- Slot 1 Solution_Functions -> base tu wfPrompt_usp.
+- Slot 2 Paradise_Benefits -> base tu wfPrompt_feat.
+- Slot 3 Close-up_Details -> base tu wfPrompt_detail.
+- Slot 4 Installation_Guide -> base tu wfPrompt_guide.
+- Slot 5 Warranty_Care -> khong co B4 base, dung narrative rieng.
+
+wfAutofillAplusBasePrompts():
+- Copy prompt B4 sang A+ base textarea neu slot dang trong.
+- Khong overwrite slot user da edit.
+
+wfBuildFullAplusPrompts():
+- Build prompt A+ day du cho desktop va mobile.
+- Ghi vao textarea:
+  wfAplusBasePrompt_0..5
+  wfAplusBasePromptMob_0..5
+- Full prompt gom:
+  - ref prefix
+  - base/narrative
+  - output size block
+  - text rules
+  - headline color rule
+  - style/product/person lock
+
+wfImportAplusScript():
+- User paste A+ script co marker "Anh 1/Anh 2..." hoac "Image 1/Image 2...".
+- Parse theo marker.
+- Luu tung body vao _wfAplusImports[slot].
+- Imported script override B4 prompt + narrative cua slot do khi gen.
+
+8.4 Video Script
+
+B4 co them section "Cinematic Video Script":
+- User chon scenes, sec/scene, style preset, aspect, voiceover.
+- wfGenerateVideoScript() dung context:
+  - B1 script
+  - B4 prompts
+  - B2 person
+  - B3 product
+- Output multi-scene script de dung cho Flow/Veo/Omni-Flash.
+
+============================================================
+9. B5 - GENERATE FINAL LISTING IMAGES
+============================================================
+
+B5 dung cac prompt tu B4 va reference images tu B2/B3.
+
+wfUpdateB5Refs():
+- Hien thumbnail Person A.
+- Neu Person B co thi overlay "+B".
+- Hien thumbnail Product.
+- Hien so ref images duoc attach.
+
+Reference order:
+- _wfGetRefImagesForType(imageType):
+  1. Product
+  2. Person A
+  3. Person B
+
+9.1 Ref prefix - _wfRefPrefix(imageType)
+
+Day la logic rat quan trong truoc moi prompt B5:
+
+Neu co product image:
+- Product reference la ground truth.
+- Neu text prompt noi khac image thi image win.
+- Giu dung category, shape, proportions, parts, material, colors, branding.
+- Dung product real-world size neu user co nhap wfProductSize.
+
+Neu khong co product image:
+- Chen warning "NO PRODUCT REFERENCE IMAGE PROVIDED".
+- Yeu cau AI doc literal product trong prompt, khong default sang product khac.
+
+Neu co Person A/B:
+- Preserve reference face exactly.
+- Khong smooth/beautify/slim/brighten.
+- Giu pores, skin tone, hair, age, body.
+- Mapping role A/B theo POD/FBA.
+- Chen role notes.
+- Chen image-specific role assignment theo imageType.
+- Chen gaze rule: main person nhin thang camera.
+- Chen pose/expression diversity.
+- Chen character consistency across set.
+
+9.2 Image-specific role assignment - _wfImageRoleAssignment()
+
+FBA:
+- usp:
+  Person A main user, 1 person, hero lifestyle + callouts.
+- ba:
+  Before smaller left, After larger right, same Person A, no B.
+- comp:
+  Left generic/substitute, right our product, same Person A face across both halves.
+- feat:
+  Person A interacts with product; Person B optional beneficiary in background if available.
+- detail:
+  Person A holding/operating product close-up.
+- guide:
+  Person A installer across panels.
+
+POD:
+- usp:
+  Person A receiver wearing/holding custom product, no Person B.
+- ba:
+  Mode receiver or giver:
+  receiver mode: A sad alone -> A+B happy with product.
+  giver mode: B stuck finding gift -> B gives product to A.
+  Before must be 30-40%, After 60-70%.
+- comp:
+  Left non-custom substitute, right our custom product, same Person A face.
+- feat:
+  Person A receiver with product; Person B optional nearby giver.
+- detail:
+  Person A holding custom product close-up.
+- guide:
+  Person B does upload/design steps, Person A receives final gift.
+
+9.3 Generate single listing image - wfGenSingle(key)
+
+Key:
+- usp
+- ba
+- comp
+- feat
+- detail
+- guide
+
+Flow:
+- Lay prompt tu wfPrompt_<key>.
+- Lay refs product/person.
+- Tao colorRule theo _wfHeadlineColorRule().
+- Full prompt =
+  _wfRefPrefix(key)
+  + prompt
+  + _wfConfigSuffix()
+  + colorRule
+  + _wfStyleLock()
+- Goi _wfCallImageAPI(..., refs, quality high).
+- Luu ket qua vao _wfGeneratedImages[key].
+- Cap nhat gallery grid.
+
+9.4 Edit/re-generate listing image - wfEditImage(key)
+
+Input:
+- wfEditPrompt_<key>.
+
+Flow:
+- Neu da co anh cu, anh cu duoc dua lam reference dau tien.
+- Prompt them:
+  "Keep same composition/layout/style, only apply edits."
+- Sau do append refPrefix + base prompt + ADDITIONAL EDITS.
+- Goi _wfCallImageAPI.
+- Replace _wfGeneratedImages[key].
+
+9.5 Generate all listing images - wfGenerateAllImages()
+
+Flow:
+- Dem prompt nao co noi dung trong WF_IMG_KEYS.
+- Neu khong co prompt -> bao can B4.
+- Voi tung key co prompt:
+  - Show "Generating..."
+  - Goi image API song song/bat dong bo.
+  - Luu vao _wfGeneratedImages.
+- Khi done het:
+  - Status "All done".
+  - Cap nhat gallery grid.
+
+============================================================
+10. IMAGE API ROUTING
+============================================================
+
+_wfCallImageAPI(prompt, callback, referenceImages, forceModel, opts)
+
+Model lay tu:
+- forceModel neu co.
+- Neu khong, cfg.modelImageGen.
+- Default gemini image model.
+
+Provider:
+
+Seedream / BytePlus ARK:
+- model startsWith "seedream".
+- Goi _seedreamCall().
+- Browser goi local server:
+  POST /api/seedream_proxy
+- Server forward sang:
+  https://ark.ap-southeast.bytepluses.com/api/v3/images/generations
+- Co refs toi da 10.
+
+Imagen:
+- model startsWith "imagen".
+- Goi Google models/<model>:predict.
+- sampleCount, aspectRatio, imageSize.
+
+Gemini native:
+- model startsWith "gemini".
+- Goi Google models/<model>:generateContent.
+- generationConfig responseModalities IMAGE.
+- Attach reference images bang inlineData.
+
+OpenAI / v98store GPT Image:
+- v98 model co suffix "-v98", route qua:
+  /api/v98_proxy?path=images/generations
+  /api/v98_proxy?path=images/edits
+- OpenAI direct:
+  https://api.openai.com/v1/images/generations
+  https://api.openai.com/v1/images/edits
+- Neu co refs va model la gpt-image:
+  dung images/edits multipart image[].
+- Neu khong co refs:
+  dung images/generations.
+
+Config suffix:
+- _wfConfigSuffix() chen aspect ratio, output format, resolution... theo Config tab.
+
+Cost:
+- _trackApiUsage() track cost local cho text/image calls.
+
+============================================================
+11. FLOW EXTENSION PATH
+============================================================
+
+wfSendToFlowExtension()
+
+Muc dich:
+- Day product image, person images/prompts, listing prompts, A+ prompts sang extension Google Flow.
+- Extension nghe window.postMessage payload type PUSH_PROMPTS.
+
+Dieu kien:
+- Bat buoc co _wfProductDataUrl.
+- Bat buoc Person A co image hoac prompt.
+- Bat buoc Person B co image hoac prompt.
+- Bat buoc day du 6 B4 listing prompts.
+
+Person handling:
+- Neu da co _wfPersonADataUrl -> inputImages them personA.png.
+- Neu chua co image nhung co prompt -> refPrompts them prompt de Flow generate person truoc.
+- Tuong tu Person B.
+
+Product:
+- inputImages luon co product.png tu _wfProductDataUrl.
+
+Listing prompts:
+- Moi B4 prompt duoc wrap bang:
+  _wfRefPrefixFlow(key)
+  + prompt
+  + aspect rule
+  + color rule
+  + _wfStyleLockFlow()
+- _wfRefPrefixFlow la ban ngan gon de tranh crash textbox Flow.
+
+A+ prompts:
+- Neu A+ desktop textarea co noi dung thi gui kem vao listingPrompts.
+- Neu prompt da la full merged co marker OUTPUT SIZE thi gui as-is.
+- Neu khong thi wrap compact + aspect 2.44:1.
+
+Payload:
+- {
+  __zps: true,
+  type: "PUSH_PROMPTS",
+  refPrompts: [...],
+  prompts: [...],
+  inputImages: [...]
+}
+
+Ack:
+- Cho message __zps_ack tu extension.
+- Neu 2s chua ack -> bao co the chua cai extension / bridge not ready.
+
+============================================================
+12. A+ CONTENT GENERATION
+============================================================
+
+A+ co 6 slot:
+1. Pain
+2. Solution + Functions
+3. Paradise / Benefits
+4. Close-up Details
+5. Installation Guide
+6. Warranty / Care
+
+Config:
+- cfgAplusDesktopOnly:
+  Neu checked thi chi generate desktop, skip mobile.
+- cfgAplusImageCount:
+  5 hoac 6 slot.
+
+Kich thuoc:
+- Desktop: prompt ep exact 1464 x 600, aspect 2.44:1.
+- Mobile: prompt ep exact 600 x 450, aspect 4:3.
+
+_wfAplusPrompt(idx, size):
+- Neu textarea cua size co full marker thi dung text do, chi swap size neu can.
+- Neu user import A+ script slot do thi import override.
+- Neu khong thi build fresh:
+  - Base tu B4 mapping.
+  - FBA/POD narrative theo slot.
+  - Size block desktop/mobile.
+  - Text rule.
+  - Headline gradient rule.
+  - Ref prefix.
+
+_wfCallAplusImageAPI(prompt, aspectRatio, callback):
+- Route provider giong listing images:
+  Seedream -> /api/seedream_proxy
+  Imagen -> Google predict
+  Gemini -> Google generateContent + refs
+  GPT Image/v98 -> OpenAI/v98 generations/edits
+- Refs mac dinh dung _wfGetRefImagesForType('feat'):
+  product, Person A, Person B.
+
+wfGenAplusSingle(idx):
+- Generate desktop slot idx.
+- Neu khong desktop-only thi generate mobile slot idx.
+- Luu vao _wfAplusImages.desk[idx] / mob[idx].
+
+wfGenAplusSize(idx, size):
+- Generate chi mot size cua mot slot.
+
+wfGenerateAllAplus():
+- Generate tat ca slot dang active theo cfgAplusImageCount.
+- Neu desktop-only: total = n.
+- Neu ca mobile: total = n*2.
+
+wfEditAplusSingle(idx, size):
+- Append ADDITIONAL EDITS.
+- Neu da co old image thi dua old image lam reference dau tien.
+- Custom refs:
+  old A+ image
+  product
+  Person A
+  Person B
+- Re-generate va replace slot.
+
+============================================================
+13. GALLERY VA DOWNLOAD
+============================================================
+
+wfUpdateGallery():
+- Hien cac listing image da co trong _wfGeneratedImages.
+- Moi card co nut Download.
+
+wfDownloadSingle(key):
+- Download data URL cua listing image theo key.
+
+wfDownloadAll():
+- Zip tat ca listing images + A+ desktop/mobile hien co bang JSZip.
+
+wfSaveRun():
+- Chi cho save neu co it nhat 1 listing image hoac A+ image.
+- Goi _wfSaveCurrentRun().
+
+_wfSaveCurrentRun():
+- Tao runId = run_<timestamp>.
+- Payload:
+  runId
+  timestamp
+  productTitle
+  productType
+  images:
+    listing
+    aplus_desk
+    aplus_mob
+- POST /api/gallery/save.
+
+Server /api/gallery/save:
+- Luu vao:
+  ppc-data/gallery/<runId>/
+- Ghi metadata.json.
+- Ghi listing_<key>.png.
+- Ghi aplus_desk_<i>.png.
+- Ghi aplus_mob_<i>.png.
+- Luu y code server hien tai loop A+ i < 5, nen chi save/load 5 slot A+ dau tien, du UI co config 6 slot.
+
+wfLoadGallery():
+- GET /api/gallery/list.
+- Hien list run metadata.
+- Moi run co badge POD/FBA, title, timestamp, Download ZIP, Delete.
+
+wfToggleGalleryRun(runId):
+- GET /api/gallery/run?id=<runId>.
+- Hien thumbnails listing va A+.
+
+wfDownloadGalleryRun(runId):
+- Fetch run.
+- Zip listing_images, aplus_desktop, aplus_mobile.
+
+wfDeleteGalleryRun(runId):
+- DELETE /api/gallery/run?id=<runId>.
+- Server xoa folder run.
+
+============================================================
+14. RESET WORKFLOW
+============================================================
+
+wfResetWorkflow():
+- Confirm user.
+- Goi _wfClearWorkflowState().
+
+_wfClearWorkflowState():
+- Clear:
+  _wfPersonADataUrl
+  _wfPersonBDataUrl
+  _wfProductDataUrl
+  _wfCompetitorMainImage
+  _wfGeneratedImages
+  _wfAplusImages
+  _wfAplusImports
+  _wfAutoPalette
+- Clear textarea:
+  scrape URL, competitor info, supplier/product specs, person prompts,
+  product prompt, script input, output sections, B4 prompts, edit prompts.
+- Clear image containers.
+- Clear B2/B3 previews.
+- Clear file inputs.
+- Hide scraped images bar.
+- Disable generate-from-competitor button.
+- Navigate ve B1.
+- Reload gallery list.
+
+============================================================
+15. CAC ENDPOINT SERVER LIEN QUAN WORKFLOW
+============================================================
+
+Static:
+- GET /dashboard
+- GET /dashboard.js
+- GET /health
+
+Scraping:
+- GET /api/scrape_listing?url=
+  -> python scrape_listing.py <url>
+- GET /api/scrape_supplier?url=
+  -> python scrape_listing.py <url> --mode=supplier
+- GET /api/scrape_customize?url=&debug=1
+  -> python scrape_listing.py <url> --mode=customize [--debug]
+- POST /api/scrape_customize_start?url=&debug=1
+  -> async job for customize scraper
+- GET /api/scrape_customize_jobs/:id
+  -> poll customize scraper status
+
+Image proxy:
+- GET /api/proxy_image?url=
+  -> server download external image, convert to data URL.
+  -> Amazon image URLs duoc strip size modifier de lay max-res neu co.
+
+Model proxies:
+- POST /api/seedream_proxy
+  -> forward BytePlus ARK Seedream.
+- GET/POST /api/v98_proxy?path=models|images/generations|images/edits
+  -> forward v98store OpenAI-compatible API.
+
+Flow automation:
+- GET /api/flow/profiles
+  -> python flow_profile_manager.py list
+- POST /api/flow/jobs
+  -> save product/listing images into flow_jobs/<jobId>
+  -> python flow_automation.py <jobId> <baseDir>
+- GET /api/flow/jobs/:id
+  -> poll status.
+
+Gallery:
+- POST /api/gallery/save
+- GET /api/gallery/list
+- GET /api/gallery/run?id=
+- DELETE /api/gallery/run?id=
+
+SSE/reload:
+- /api/sse
+- /api/force_reload
+
+============================================================
+16. DUONG DI DU LIEU CHUAN TU DAU DEN CUOI
+============================================================
+
+1. User chon POD hoac FBA.
+2. B1 paste competitor URL -> Scrape.
+3. Server chay scrape_listing.py -> tra title/bullets/images/reviews/A+.
+4. Browser fill wfCompetitorInfo, preview images, luu competitor main image.
+5. Neu reviews co data -> browser goi AI text tom tat reviews -> luu _wfReviewInsights.
+6. User paste supplier URL -> Scrape.
+7. Server chay scrape_listing.py --mode=supplier -> tra specs.
+8. Browser fill wfMyProductInfo.
+9. User bam Generate Script.
+10. Browser tao prompt POD/FBA gom competitor + supplier + review insights.
+11. AI text tra section Audience/Main/USP/BA/Comparison/Features/Details/Guide.
+12. Browser parse va fill output sections B1.
+13. Browser tu goi AI text goi y Person A/B neu prompt person con trong.
+14. B2 user generate/upload Person A/B -> luu _wfPersonADataUrl/_wfPersonBDataUrl.
+15. B3 user generate/upload product -> luu _wfProductDataUrl.
+16. B4 user Load from B1 -> wfScriptInput.
+17. B4 user Generate All Prompts -> AI text tao 6 prompt listing.
+18. B4 user co the build/import/edit A+ prompts.
+19. B5 user Generate All listing images.
+20. Moi image prompt duoc prefix bang product/person lock + role assignment + style/color/config.
+21. Image API generate image va luu vao _wfGeneratedImages.
+22. User generate A+ images -> luu _wfAplusImages.
+23. User Save to Gallery -> server luu file PNG + metadata vao ppc-data/gallery.
+24. User Download ZIP tu gallery hoac download tung anh.
+
+============================================================
+17. CAC DIEM CAN LUU Y / RUI RO LOGIC HIEN TAI
+============================================================
+
+1. Gallery server save/load A+ chi xu ly 5 slot dau tien:
+- /api/gallery/save loop "for (let i = 0; i < 5; i++)".
+- /api/gallery/run tao mang aplus_desk/aplus_mob new Array(5).
+- Trong khi UI co cfgAplusImageCount = 6.
+- Neu generate slot 6 Warranty/Care, co nguy co khong duoc save/load trong persistent gallery.
+
+2. B1 auto-suggest Person A/B co hard-coded ethnicity:
+- "BOTH Person A and Person B MUST be WHITE / CAUCASIAN AMERICAN".
+- Neu san pham/market khac, logic nay co the qua cung.
+
+3. B5 reference images:
+- _wfGetRefImagesForType() hien attach product + Person A + Person B cho moi image type.
+- Prompt role assignment co gang kiem soat ai xuat hien, nhung model van co the bi nhiem do attach ca 3 refs.
+
+4. A+ Pain slot:
+- Code co xu ly refImageType = "pain" de tranh BA split-frame.
+- Pain prompt yeu cau NO product, nhung refs van co product/person trong _wfCallAplusImageAPI.
+- Prompt da co rule "NO product anywhere", nhung model co the van bi anh product reference anh huong.
+
+5. Flow extension path phu thuoc extension:
+- Neu extension/bridge chua cai hoac chua ready, window.postMessage khong co ack.
+
+6. Text/image model API keys:
+- Tat ca key luu localStorage trong browser.
+- Test Connection co goi truc tiep provider/proxy.
+
+============================================================
+18. TOM TAT NGAN THEO MOI BUOC
+============================================================
+
+B1 lam gi:
+- Thu thap data doi thu + supplier.
+- Tom tat review.
+- Tao chien luoc image script.
+- Tao person prompt A/B tu audience.
+
+B2 lam gi:
+- Tao hoac upload nhan vat.
+- Luu anh mat/person lam reference identity.
+
+B3 lam gi:
+- Tao hoac upload product-only main image.
+- Product image tro thanh ground truth cho tat ca anh sau.
+
+B4 lam gi:
+- Bien script B1 thanh prompt cu the cho 6 anh listing.
+- Tao/edit/import prompt A+.
+- Tao video script neu can.
+
+B5 lam gi:
+- Generate anh listing va A+ tu prompt + refs.
+- Edit/re-generate anh.
+- Gui sang Flow extension neu dung Flow.
+- Update gallery/download.
+
+Gallery lam gi:
+- Luu run ra disk.
+- Xem lai/download/delete cac run da luu.
+

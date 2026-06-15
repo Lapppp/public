@@ -1,0 +1,82 @@
+PROMPT: A+ - FULL PROMPT BUILDER
+
+Muc dich:
+- Build prompt day du cho tung A+ slot.
+- Desktop: 1464 x 600.
+- Mobile: 600 x 450.
+
+A+ SLOT MAP:
+1. Pain
+2. Solution + Functions
+3. Paradise / Benefits
+4. Close-up Details
+5. Installation Guide
+6. Warranty / Care
+
+PROMPT TEMPLATE:
+
+{REFERENCE_LOCK}
+
+AMAZON A+ CONTENT IMAGE
+
+Slot:
+{APLUS_SLOT_NAME}
+
+Base scene / user script:
+{APLUS_BASE_PROMPT}
+
+Narrative rule:
+{APLUS_NARRATIVE}
+
+OUTPUT SIZE - HARD REQUIREMENT:
+{SIZE_BLOCK}
+
+TEXT RULES:
+- All visible text must be in English only.
+- Use Montserrat or similar geometric sans-serif.
+- Heavy weight 700-900.
+- Sharp clean corners, not rounded.
+- Text must be large enough to read on Amazon.
+- Keep text minimal.
+- Prefer icons and visuals over paragraphs.
+- Use only product name, 2-3 word feature labels, short headline, step numbers when needed.
+- No typos.
+- No random letters.
+- No Vietnamese or other language.
+
+AMAZON CLAIM RESTRICTION:
+Do not render:
+"Guaranteed", "#1", "Best", "Fast shipping", "Free shipping", "Sale", "% Off",
+"Cure", "Heals", "FDA approved", "Always", "Never fails", "100%".
+Use descriptive language instead.
+
+STYLE:
+- Premium Amazon A+ banner.
+- Photoreal product/person scene.
+- Flat 2D UI overlays.
+- No glossy 3D icons.
+- No bevel typography.
+- No chrome/metallic text.
+- High contrast.
+- Clean composition.
+- Product remains physically accurate.
+
+HEADLINE COLOR:
+{HEADLINE_COLOR_RULE}
+
+SIZE BLOCKS:
+
+DESKTOP:
+Desktop ultra-wide banner.
+Exact resolution: 1464 x 600 pixels.
+Aspect ratio: 2.44:1.
+Compose content horizontally across full width.
+Never output square, portrait, or 16:9.
+
+MOBILE:
+Mobile image.
+Exact resolution: 600 x 450 pixels.
+Aspect ratio: 4:3 landscape.
+Compact composition for phone screens.
+All key elements centered and readable.
+

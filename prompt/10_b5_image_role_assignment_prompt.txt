@@ -1,0 +1,87 @@
+PROMPT: B5 - IMAGE-SPECIFIC ROLE ASSIGNMENT
+
+Muc dich:
+- Rule rieng cho tung loai anh B5.
+- Chen vao prompt sau reference lock.
+
+POD ROLE ASSIGNMENT:
+
+USP:
+- Show Person A / Gift Receiver wearing or holding the customized product.
+- Person A + product are central hero, 50-60% frame.
+- Personalization must be readable.
+- 3-4 flat 2D USP callouts around hero.
+- One headline at top.
+- Only Person A, no Person B.
+
+BEFORE_AFTER:
+- Before panel left, 30-40% width.
+- After panel right, 60-70% width.
+- Same scene, same background, same props, same camera angle, same lighting.
+- Receiver mode:
+  BEFORE: Person A alone, sad/disappointed, no product.
+  AFTER: Person A + Person B together, happy, product visible.
+- Giver mode:
+  BEFORE: Person B alone, stuck/frustrated finding gift, no product, no Person A.
+  AFTER: Person B presents customized product to Person A, both happy.
+
+COMPARISON:
+- Left = non-custom substitute / generic plain alternative.
+- Right = our custom product.
+- Same Person A face across both halves.
+- Mood/product differ.
+- Comparison rows need flat icon + check/cross + label.
+- Center arrow or VS badge.
+
+FEATURES:
+- Person A wearing/using customized product as primary subject.
+- Feature callouts point directly to product parts.
+- Person B optional nearby smiling, not wearing product.
+
+DETAIL:
+- Person A holding/wearing product in close-up.
+- Only one person.
+- 3 zoom-in detail circles if requested.
+
+GUIDE:
+- Steps 1-2: Person B uploads photo / designs customization.
+- Step 3: Person A receives finished gift.
+- Person A and B must have different faces.
+
+FBA ROLE ASSIGNMENT:
+
+USP:
+- Person A / Main User actively using or demonstrating product as central hero.
+- 3-4 flat 2D callouts around hero.
+- One headline.
+- Only one person.
+
+BEFORE_AFTER:
+- Before panel left, 30-40% width.
+- After panel right, 60-70% width.
+- BEFORE: Person A frustrated without product.
+- AFTER: same Person A happy using product.
+- No Person B.
+
+COMPARISON:
+- Left = generic/substitute.
+- Right = our product.
+- Same Person A face may appear on both halves.
+- Dull left, vibrant right.
+- Flat icon + check/cross + label rows.
+- Center arrow or VS badge.
+
+FEATURES:
+- Person A interacts with product in foreground.
+- Person B may be beneficiary/bystander in background or side.
+- Person B does not touch product.
+
+DETAIL:
+- Person A holding/operating product in close-up.
+- Only one person.
+
+GUIDE:
+- Person A installer/user performs each installation/setup step.
+- Same person throughout.
+- No Person B unless essential.
+

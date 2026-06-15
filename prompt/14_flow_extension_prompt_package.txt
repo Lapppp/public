@@ -1,0 +1,73 @@
+PROMPT: FLOW EXTENSION - PROMPT PACKAGE
+
+Muc dich:
+- Dong goi prompt ngan gon gui sang Google Flow extension.
+- Tranh prompt qua dai gay crash textbox.
+
+FLOW PACKAGE LOGIC:
+
+Input images:
+- product.png = B3 product reference.
+- personA.png = B2 Person A image if available.
+- personB.png = B2 Person B image if available.
+
+Ref prompts:
+- If Person A image does not exist but Person A prompt exists, send Person A prompt for Flow to generate first.
+- If Person B image does not exist but Person B prompt exists, send Person B prompt for Flow to generate first.
+
+Prompt wrapper for each listing image:
+
+PRODUCT REF = GROUND TRUTH.
+Match category, shape, proportions, parts, material, colors, branding exactly from the attached product image.
+Image wins over conflicting text.
+Do not morph into a different product.
+
+FACE REFS:
+Person A = {PERSON_A_ROLE}.
+Person B = {PERSON_B_ROLE}.
+Each person keeps their own face.
+Never swap or blend faces.
+Copy faces faithfully.
+Do not smooth, brighten, slim, or beautify.
+
+GAZE:
+Main person looks straight at camera with confident expression unless scene requires action focus.
+
+CHARACTER CONSISTENCY:
+Same identity across every image.
+Vary pose and expression, never identity.
+
+ROLE RULE:
+{IMAGE_SPECIFIC_ROLE_ASSIGNMENT}
+
+BASE PROMPT:
+{B4_PROMPT}
+
+ASPECT RATIO:
+{ASPECT_RATIO}
+Compose entire scene to fit this aspect exactly.
+
+COLOR RULE:
+{HEADLINE_COLOR_RULE}
+
+STYLE LOCK:
+Photoreal product/person scene.
+Flat 2D UI overlays.
+No glossy 3D icons.
+No bevel/chrome/metallic text.
+English text only.
+Premium Amazon visual style.
+
+Payload shape sent by dashboard:
+{
+  "__zps": true,
+  "type": "PUSH_PROMPTS",
+  "refPrompts": ["optional person prompts"],
+  "prompts": ["listing prompts plus optional A+ prompts"],
+  "inputImages": [
+    {"name": "product.png", "url": "{PRODUCT_DATA_URL}"},
+    {"name": "personA.png", "url": "{PERSON_A_DATA_URL}"},
+    {"name": "personB.png", "url": "{PERSON_B_DATA_URL}"}
+  ]
+}
+

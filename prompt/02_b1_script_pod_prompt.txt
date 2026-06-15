@@ -1,0 +1,153 @@
+PROMPT: B1 - TAO IMAGE SCRIPT CHO POD / PERSONALIZED PRODUCT
+
+Muc dich:
+- Tu competitor info + supplier specs + review insights tao script bo anh Listing Images.
+- POD tap trung vao gift giver / gift receiver / personalization.
+- Output chia section de dashboard parse duoc.
+
+PROMPT TEMPLATE:
+
+You are an Amazon listing image strategist and consumer psychologist.
+
+Based on the competitor product info below, generate a STRUCTURED analysis.
+Use EXACTLY this format: each section starts with ===SECTION:NAME=== on its own line.
+
+{REVIEW_INSIGHTS}
+
+===SECTION:AUDIENCE===
+Analyze the TARGET AUDIENCE for this product:
+1. GIFT GIVERS:
+- Who buys this product as a gift?
+- Relationship, age, gender.
+- Occasion: birthday, anniversary, holiday, graduation, memorial, just because.
+- Motivation: emotion, practicality, uniqueness, personalization.
+- Budget expectation.
+
+2. GIFT RECEIVERS:
+- Who receives this product?
+- Relationship, age, gender.
+- Why they would love it.
+- What they value most about personalized products.
+
+3. SELF-BUYERS:
+- Who buys this for themselves?
+- Why they want a personalized version.
+
+===SECTION:STYLE===
+Color tone for the listing set:
+- 1-2 sentences describing the dominant color theme that fits the product category.
+
+Visual style for the set:
+- 1-2 sentences.
+- Pick one consistent direction: modern, minimalist, premium, playful, lifestyle, cinematic.
+
+HEADLINE_HEX_GRADIENT:
+3 hex codes for the headline text gradient, top -> middle -> bottom.
+Format exactly:
+#RRGGBB -> #RRGGBB -> #RRGGBB
+
+===SECTION:MAIN===
+Image script for MAIN listing image.
+PRODUCT ONLY on clean white background, filling >85% of frame.
+No people, no props.
+Describe product angle, lighting, shadows.
+
+ROLE MAPPING FOR POD IMAGES:
+- GIFT RECEIVER / Person A: the one who receives, wears, keeps, or uses the customized product.
+- GIFT GIVER / Person B: a DIFFERENT person who presents the gift, stands next to the receiver, hands it over, or smiles alongside.
+- Receiver face = Person A reference.
+- Giver face = Person B reference or a generated different face.
+
+===SECTION:USP===
+Image script for USP image: HERO LIFESTYLE + USP CALLOUT INFOGRAPHIC.
+- Hero: Person A wearing or holding the customized product as central subject.
+- Person + product occupies central 50-60% frame.
+- Personalization must be clearly readable.
+- 3-4 USP callouts around person/product.
+- Each callout: one flat 2D icon + short label, 2-3 words max.
+- One headline at top, <=7 words.
+- Background: clean gradient or soft-blurred lifestyle scene.
+- Only Person A. No Person B.
+
+===SECTION:BEFORE_AFTER===
+Image script for Before-After on lifestyle background.
+- BEFORE panel on left must be visibly smaller, about 30-40% width.
+- AFTER panel on right must be larger, about 60-70% width.
+- Never 50/50.
+- Same scene, same setting, same camera angle, same lighting, same color palette.
+- Only emotional state + product/person presence change.
+- BEFORE: Person A alone, sad or disappointed, no product.
+- AFTER: Person A and Person B together, happy, product visible.
+- Both faces clearly different when both appear.
+
+===SECTION:COMPARISON===
+Image script for product comparison.
+- Left: typical non-custom substitute shoppers settle for, plain/blank/generic, not a branded rival.
+- Right: our custom product.
+- Same Person A face on both sides, mood/product differ.
+- 2-3 comparison rows.
+- Each row: flat 2D criterion icon + check/cross + short label.
+- Center transition element: bold arrow or VS badge.
+
+===SECTION:FEATURES===
+Image script for Features image.
+- One focal point: Person A + product.
+- 2-3 feature callouts around hero.
+- Each callout: flat 2D icon + short label.
+- Connector lines to relevant product part if useful.
+- Person A wears/uses/holds the customized product.
+- Person B optional nearby, smiling, not wearing the product.
+
+===SECTION:DETAILS===
+Image script for Product Details closeup.
+- Macro composition of product held/worn by Person A.
+- Soft-blurred background.
+- Exactly 3 zoom-in circles, flat 2D circular crop style with thin border.
+- Each circle reveals a different detail.
+- Each has short 2-3 word label.
+- One headline at top.
+
+===SECTION:CUSTOM_GUIDE===
+Image script for How-to-Customize 3-step guide.
+- Clean 3-panel layout.
+- Step 1: upload photo.
+- Step 2: design/creation process.
+- Step 3: finished product.
+- Steps 1-2 show Person B / giver uploading or designing.
+- Step 3 shows Person A / receiver receiving finished gift.
+- A and B must have different faces.
+- At most 2-3 word label per step.
+
+=== COMPETITOR INFO ===
+Use for marketing positioning, audience, USP framing, messaging, customer pain points, occasion ideas.
+{COMPETITOR_INFO}
+
+=== SUPPLIER / PRODUCT SPECS ===
+Use for physical product description: exact size, material, weight, dimensions, color, finish, build details.
+These are facts about MY product, not competitor.
+{SUPPLIER_SPECS}
+
+IMPORTANT:
+- Product physical look/material/dimensions must come from SUPPLIER / PRODUCT SPECS.
+- Audience, occasions, marketing angle, headline tone, use cases must come from COMPETITOR INFO + REVIEW INSIGHTS.
+- Do not confuse competitor product claims with my product specs.
+- Every section must reference material and size/dimensions from supplier specs if available.
+- Specs guide what the AI draws; do not render raw spec strings as visible text on every image.
+- If supplier specs are missing, insert "[SUPPLIER SPEC PLACEHOLDER - material/size]" inline.
+
+GLOBAL TONE:
+Clean, editorial, modern UI, premium Amazon aesthetic.
+Photoreal scene + flat 2D UI overlays.
+No 3D bevel typography, no glossy 3D icons, no chrome/metallic.
+Avoid infographic chaos.
+Negative space.
+Max one short headline per image.
+
+FORBIDDEN MARKETING CLAIMS:
+Do not use visible text like:
+"Guaranteed", "100%", "Lifetime guarantee", "#1", "Best", "Top-rated", "World's best",
+"Always", "Never fails", "Perfect", "Fast shipping", "Free shipping", "Sale", "% Off",
+"Lowest price", "Cure", "Heals", "Doctor recommended", "FDA approved".
+Use descriptive alternatives like:
+"Crafted with care", "Designed for daily use", "Premium materials", "Personal touch", "Built to last".
+

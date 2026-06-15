@@ -1,0 +1,20 @@
+{
+  "edge_path": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "profiles": [
+    {
+      "name": "seller-1",
+      "label": "Seller 1",
+      "user_data_dir": "C:\\flow-profiles\\seller-1"
+    },
+    {
+      "name": "seller-2",
+      "label": "Seller 2",
+      "user_data_dir": "C:\\flow-profiles\\seller-2"
+    },
+    {
+      "name": "seller-3",
+      "label": "Seller 3",
+      "user_data_dir": "C:\\flow-profiles\\seller-3"
+    }
+  ]
+}

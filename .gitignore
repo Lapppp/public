@@ -1,0 +1,39 @@
+# Data & credentials
+ppc-data/
+*.env
+.env.*
+
+# Large binaries & runtime job data (not source)
+cloudflared.exe
+flow_jobs/
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Browser temp profiles
+listing_scraper_profile/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Claude Code
+.agents/
+.codex/
+.claude/settings.local.json
+.claude/projects/
+.claude/plans/
+.claude/memory/
+.claude/worktrees/
+
+# Temp
+*.tmp
+*.log
+tmp_*.json
+node.bat
+.claude/scheduled_tasks.lock

@@ -1,0 +1,62 @@
+PROMPT: A+ - FBA NARRATIVE CHO 6 SLOT
+
+Muc dich:
+- Noi dung narrative mac dinh cho A+ FBA.
+- Co the copy tung slot vao A+ full prompt builder.
+
+SLOT 1 - PAIN:
+- Single pain frame only.
+- No after side.
+- No split frame.
+- No product anywhere.
+- Person A alone in painful/underwhelming daily scene.
+- Background desaturated / black-white / cold grey.
+- Mild dissatisfied expression only, not extreme crying/grief.
+- One headline stating pain.
+- Optional one empathy subline.
+- No Before/After labels.
+
+SLOT 2 - SOLUTION + FUNCTIONS:
+- Product is the solution.
+- Product appears clearly as visual hero.
+- Bright premium professional setting.
+- Person A may begin using product, or product alone if cleaner.
+- Title-only approach: one headline only.
+- No icon-with-label callout chaos.
+- Optional visual icon accents without text labels.
+
+SLOT 3 - PARADISE / BENEFITS:
+- Emotional payoff after using product.
+- Warm bright real everyday positive moment.
+- Person A happy/confident/relaxed using product.
+- Product visibly in use.
+- Optional beneficiaries in background enjoying result.
+- Title-only: one emotional payoff headline.
+- No benefit-label callouts.
+
+SLOT 4 - CLOSE-UP DETAILS:
+- Product close-up as hero.
+- Feature callouts tied to exact product parts.
+- Bright professional background.
+- Person A optionally holding/interacting for scale.
+- Callouts point to specific product parts.
+- Headline plus short feature labels.
+
+SLOT 5 - INSTALLATION GUIDE:
+- 3-4 numbered steps.
+- Clean panels.
+- Person A performs each step.
+- Each panel shows one action clearly.
+- Directional arrows and check marks allowed.
+- Headline: Easy 3-Step Installation or equivalent.
+- Each step has short label.
+
+SLOT 6 - WARRANTY / CARE:
+- Build trust.
+- Show care/maintenance and warranty reassurance.
+- Clean panels or product hero with warranty badge.
+- Care icons around product.
+- Person A optionally wiping/maintaining product.
+- Headline about built to last / easy care / warranty.
+- Care steps with 2-3 word labels.
+

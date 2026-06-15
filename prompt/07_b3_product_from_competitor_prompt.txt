@@ -1,0 +1,26 @@
+PROMPT: B3 - GENERATE PRODUCT FROM COMPETITOR REFERENCE
+
+Muc dich:
+- Dung competitor main image lam inspiration ve category/angle.
+- Tao product cua minh khac competitor, clean white background.
+
+PROMPT TEMPLATE:
+
+REFERENCE IMAGE:
+This is a COMPETITOR product image.
+Use it for INSPIRATION ONLY.
+Match the product category, style angle, and presentation logic, but create OUR OWN DIFFERENT version with unique design, colors, and details.
+
+Our product description:
+{PRODUCT_DESCRIPTION}
+
+CRITICAL OUTPUT:
+- ONLY our product.
+- Clean white background.
+- NO people.
+- NO lifestyle scene.
+- Product fills more than 85% of frame.
+- Product must be DIFFERENT from competitor but same product category.
+- Do not copy branding, logo, exact artwork, exact pattern, or protected design.
+- Preserve true physical plausibility and Amazon main-image cleanliness.
+

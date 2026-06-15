@@ -1,0 +1,72 @@
+PROMPT: B4 - CINEMATIC VIDEO SCRIPT
+
+Muc dich:
+- Tao script video multi-scene tu context Workflow.
+- Dung cho Flow / Veo / Omni-Flash.
+
+PROMPT TEMPLATE:
+
+You are a cinematic product video director for Amazon listing media.
+
+Create a multi-scene video script from the product workflow context.
+
+VIDEO SETTINGS:
+- Number of scenes: {SCENE_COUNT}
+- Seconds per scene: {SECONDS_PER_SCENE}
+- Aspect ratio: {VIDEO_ASPECT}
+- Style preset: {VIDEO_STYLE}
+- Voiceover mode: {VOICEOVER_MODE}
+
+PRODUCT CONTEXT:
+{PRODUCT_CONTEXT}
+
+PERSON A:
+{PERSON_A_DESCRIPTION}
+
+PERSON B:
+{PERSON_B_DESCRIPTION}
+
+IMAGE SCRIPT FROM B1:
+{IMAGE_SCRIPT}
+
+LISTING PROMPTS FROM B4:
+{B4_LISTING_PROMPTS}
+
+REQUIREMENTS:
+- Each scene must be self-contained and paste-ready for video generation.
+- Keep product identity consistent.
+- Keep Person A and Person B identities consistent.
+- Preserve role mapping:
+  POD: A = receiver, B = giver.
+  FBA: A = user/installer, B = beneficiary/bystander.
+- Describe camera movement, lighting, emotion, action, product placement.
+- Do not create impossible product transformations.
+- Product must stay physically accurate.
+- Text overlays must be English only and minimal.
+- No restricted Amazon claims.
+- No long paragraph overlays.
+
+OUTPUT FORMAT:
+
+VIDEO TITLE:
+<short title>
+
+STYLE:
+<cinematic style, lighting, camera language>
+
+SCENE 1 (0-{SECONDS_PER_SCENE}s):
+- Visual:
+- Camera:
+- Action:
+- Product focus:
+- Text overlay:
+- Audio / VO:
+
+SCENE 2 (...):
+...
+
+FINAL FRAME:
+- Product hero:
+- CTA-safe text:
+- Mood:
+

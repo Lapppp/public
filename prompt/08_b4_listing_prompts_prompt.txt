@@ -1,0 +1,55 @@
+PROMPT: B4 - BIEN IMAGE SCRIPT THANH 6 PROMPT LISTING IMAGE
+
+Muc dich:
+- Lay script B1 va tao 6 prompt rieng cho B5.
+
+PROMPT TEMPLATE:
+
+Based on this image script, generate detailed image generation prompts for 6 listing image types.
+
+Output ONLY the prompts separated by "---SPLIT---" in this exact order:
+1. USP
+2. Before-After
+3. Comparison
+4. Features / Benefits
+5. Product Details
+6. Custom Guide
+
+CRITICAL CONSISTENCY ACROSS ALL 6 IMAGES:
+- EVERY prompt must explicitly include the exact product description pulled from the script's MAIN/USP sections.
+- EVERY prompt must specify the SAME product shape, color, material, and key design features.
+- EVERY prompt must specify the SAME color palette tokens taken from the STYLE section.
+- EVERY prompt must specify the SAME visual style tokens.
+- EVERY prompt must specify the SAME font family: Montserrat, geometric sans-serif, heavy 700-900, sharp clean corners, not rounded.
+- The Person A face reference will be attached at generation time.
+- Describe Person A only as "the referenced main protagonist".
+- When Person B appears, describe by role only and do not re-describe their face.
+- All visible text must be English only.
+- Keep text short, bold, readable at Amazon thumbnail size.
+
+RULES FOR POD / PERSONALIZED:
+- Lifestyle background matching product category.
+- Product shape must stay exactly the same across all images.
+- Gift Receiver = Person A.
+- Gift Giver = Person B or a different generated face.
+- USP: Person A with product, no Person B.
+- Before-After: Before = same receiver sad without product; After = receiver happy with product, optionally with giver.
+- Comparison: left = non-custom substitute, right = our custom product.
+- Features: Person A with product, optional Person B nearby.
+- Details: Person A holding/wearing product close-up.
+- Custom Guide: Steps 1-2 show giver uploading/designing; Step 3 shows receiver receiving.
+
+RULES FOR FBA / STANDARD:
+- Main image must be product-only on white background.
+- Person A = main user / installer.
+- Person B = beneficiary / bystander.
+- USP / Details: usually Person A alone with product.
+- Features: can show Person A plus beneficiaries.
+- Before-After: same Person A frustrated without product -> happy using product.
+- Comparison: generic/substitute side vs our product side.
+- Custom Guide: installation/use steps with Person A.
+- Avoid restricted Amazon claims.
+
+Image script:
+{IMAGE_SCRIPT}
+

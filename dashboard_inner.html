@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nosnippet">
+<title>Offorest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+.app{max-width:100%;margin:0 auto;padding:12px 16px}
+.hdr{text-align:center;padding:8px 0;border-bottom:1px solid #1e293b;margin-bottom:8px}
+.hdr h1{font-size:18px;color:#38bdf8;letter-spacing:1px}
+.hdr .sub{color:#64748b;font-size:10px;margin-top:2px}
+.tab-bar{display:flex;gap:2px;background:#1e293b;border-radius:8px;padding:2px;margin-bottom:8px;overflow-x:auto}
+.tab-btn{padding:9px 14px;border:none;background:transparent;color:#64748b;font-size:11px;font-weight:600;cursor:pointer;border-radius:7px;white-space:nowrap;transition:.2s}
+.tab-btn:hover{color:#e2e8f0;background:#263147}
+.tab-btn.active{background:#38bdf8;color:#0f172a}
+.tc{display:none}.tc.active{display:block}
+.kr{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;justify-content:center}
+.kp{background:#1e293b;border-radius:8px;padding:10px 14px;min-width:100px;text-align:center;border:1px solid #334155}
+.kp .v{font-size:18px;font-weight:700;color:#38bdf8}.kp .l{font-size:9px;color:#64748b;margin-top:2px}
+.kp.red .v{color:#fca5a5}.kp.grn .v{color:#6ee7b7}.kp.yel .v{color:#fbbf24}
+/* Sortable table headers */
+th.sortable{cursor:pointer;user-select:none;position:relative;padding-right:16px!important;transition:color .15s}
+th.sortable:hover{color:#38bdf8}
+th.sortable::after{content:'⇅';position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:8px;color:#475569;transition:color .15s}
+th.sortable.asc::after{content:'▲';color:#38bdf8}
+th.sortable.desc::after{content:'▼';color:#38bdf8}
+/* Checkbox styling */
+.row-cb{width:14px;height:14px;accent-color:#38bdf8;cursor:pointer;margin:0}
+.row-cb:checked{outline:1px solid #38bdf833}
+.cb-col{width:28px!important;text-align:center!important;padding:3px 2px!important}
+/* Selected row highlight */
+tr.row-selected{background:rgba(56,189,248,0.08)!important}
+/* Batch action bar */
+.batch-bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;padding:8px 12px;background:#0f172a;border:1px solid #334155;border-radius:8px;flex-wrap:wrap}
+.batch-bar .sel-count{font-size:11px;color:#94a3b8;min-width:80px}
+/* Reason tooltip */
+.reason-detail{font-size:9px;color:#fbbf24;line-height:1.4}
+.reason-detail .reason-main{font-weight:600;margin-bottom:1px}
+.reason-detail .reason-sub{color:#94a3b8;font-size:8px}
+/* Inline bid edit */
+.ie-wrap{display:inline-flex;align-items:center;gap:2px}
+.ie-input{width:52px;background:#0f172a;border:1px solid #6366f1;color:#e2e8f0;font-size:10px;padding:2px 4px;border-radius:3px}
+.ie-ok,.ie-no{border:none;background:#1e293b;color:#94a3b8;font-size:10px;padding:1px 4px;border-radius:3px;cursor:pointer}
+.ie-ok:hover{background:#064e3b;color:#6ee7b7}.ie-no:hover{background:#7f1d1d;color:#fca5a5}
+.ie-saving{opacity:0.5;pointer-events:none}
+.ie-val{cursor:pointer;border-bottom:1px dashed #475569;padding-bottom:1px}
+.ie-val:hover{color:#a78bfa !important;border-color:#a78bfa}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <h1>Offorest</h1>
+  </div>
+  <div class="tab-bar" id="mainTabs">
+    <button class="tab-btn active" data-t="images"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>Listing Images</button>
+    <button class="tab-btn" data-t="custom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/></svg>Custom Image</button>
+    <button class="tab-btn" data-t="bulkfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg>Bulk file</button>
+  </div>
+
+  <!-- TAB 8: Listing Images -->
+  <div id="t-images" class="tc active">
+    <!-- Sub-tab bar -->
+    <div class="img-sub-tabs" style="display:flex;gap:2px;background:#1e293b;border-radius:8px;padding:2px;margin-bottom:10px">
+      <button class="img-sub-btn active" data-st="img-config" onclick="switchImgSubTab(this)" style="padding:7px 14px;border:none;background:#a78bfa;color:#0f172a;font-size:11px;font-weight:600;cursor:pointer;border-radius:6px;white-space:nowrap;transition:.2s">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:4px"><path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Config
+      </button>
+      <button class="img-sub-btn" data-st="img-workflow" onclick="switchImgSubTab(this)" style="padding:7px 14px;border:none;background:transparent;color:#64748b;font-size:11px;font-weight:600;cursor:pointer;border-radius:6px;white-space:nowrap;transition:.2s">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:4px"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>Workflow
+      </button>
+    </div>
+
+    <!-- Sub-tab: Config -->
+    <div id="img-config" class="img-sc active" style="display:block">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+
+        <!-- API Keys Card -->
+        <div class="panel" style="border:1px solid #a78bfa40">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            <span style="font-size:13px;font-weight:700;color:#a78bfa">API Keys</span>
+          </div>
+
+          <div style="margin-bottom:12px">
+            <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">OpenAI API Key</label>
+            <div style="display:flex;gap:4px">
+              <input type="password" id="cfgOpenaiKey" placeholder="sk-..." style="flex:1;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:6px;font-size:11px;font-family:'Fira Code',monospace;transition:.2s" onfocus="this.style.borderColor='#a78bfa'" onblur="this.style.borderColor='#334155'">
+              <button onclick="toggleKeyVis('cfgOpenaiKey',this)" style="background:#1e293b;border:1px solid #334155;color:#94a3b8;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:10px;transition:.2s" title="Show/Hide">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px">
+            <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Google Gemini API Key</label>
+            <div style="display:flex;gap:4px">
+              <input type="password" id="cfgGeminiKey" placeholder="AIza..." style="flex:1;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:6px;font-size:11px;font-family:'Fira Code',monospace;transition:.2s" onfocus="this.style.borderColor='#a78bfa'" onblur="this.style.borderColor='#334155'">
+              <button onclick="toggleKeyVis('cfgGeminiKey',this)" style="background:#1e293b;border:1px solid #334155;color:#94a3b8;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:10px;transition:.2s" title="Show/Hide">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px">
+            <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">BytePlus ARK API Key (Seedream)</label>
+            <div style="display:flex;gap:4px">
+              <input type="password" id="cfgArkKey" placeholder="ark-..." style="flex:1;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:6px;font-size:11px;font-family:'Fira Code',monospace;transition:.2s" onfocus="this.style.borderColor='#a78bfa'" onblur="this.style.borderColor='#334155'">
+              <button onclick="toggleKeyVis('cfgArkKey',this)" style="background:#1e293b;border:1px solid #334155;color:#94a3b8;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:10px;transition:.2s" title="Show/Hide">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px">
+            <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">v98store API Key (GPT Image 2)</label>
+            <div style="display:flex;gap:4px">
+              <input type="password" id="cfgV98Key" placeholder="sk-..." style="flex:1;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:6px;font-size:11px;font-family:'Fira Code',monospace;transition:.2s" onfocus="this.style.borderColor='#a78bfa'" onblur="this.style.borderColor='#334155'">
+              <button onclick="toggleKeyVis('cfgV98Key',this)" style="background:#1e293b;border:1px solid #334155;color:#94a3b8;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:10px;transition:.2s" title="Show/Hide">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:6px;margin-top:14px">
+            <button onclick="saveImageConfig()" style="background:#a78bfa;color:#0f172a;border:none;padding:7px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save Keys
+            </button>
+            <button onclick="testApiKeys()" id="btnTestApi" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:7px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Test Connection
+            </button>
+          </div>
+          <div id="apiTestResult" style="margin-top:8px;font-size:10px;min-height:18px"></div>
+        </div>
+
+        <!-- Default Parameters Card -->
+        <div class="panel" style="border:1px solid #a78bfa40">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <span style="font-size:13px;font-weight:700;color:#a78bfa">Default Parameters</span>
+          </div>
+
+          <div style="margin-bottom:10px">
+            <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Aspect Ratio</label>
+            <select id="cfgAspectRatio" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:6px;font-size:11px;cursor:pointer;transition:.2s">
+              <option value="1:1">1:1 (Square)</option>
+              <option value="4:3">4:3 (Landscape)</option>
+              <option value="3:4">3:4 (Portrait)</option>
+              <option value="16:9">16:9 (Wide)</option>
+              <option value="9:16">9:16 (Tall / Mobile)</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom:10px">
+            <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Number of Images</label>
+            <select id="cfgNumImages" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:6px;font-size:11px;cursor:pointer;transition:.2s">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom:10px">
+            <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Output Format</label>
+            <select id="cfgOutputFormat" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:6px;font-size:11px;cursor:pointer;transition:.2s">
+              <option value="image/png">PNG</option>
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/webp">WebP</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Image Resolution</label>
+            <select id="cfgResolution" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:6px;font-size:11px;cursor:pointer;transition:.2s">
+              <option value="1K">1K (Standard)</option>
+              <option value="2K">2K (High Quality)</option>
+              <option value="4K">4K (Ultra — Gemini Pro only)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- A+ Content options -->
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #334155">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;margin-bottom:8px">
+            <input type="checkbox" id="cfgAplusDesktopOnly" style="width:14px;height:14px;accent-color:#fbbf24;cursor:pointer">
+            <span style="font-size:10px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.5px">A+ Content: Desktop Only</span>
+            <span style="font-size:9px;color:#64748b">Skip mobile (600×450) generation to save API calls</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;user-select:none">
+            <span style="font-size:10px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.5px;min-width:140px">A+ Image Count</span>
+            <select id="cfgAplusImageCount" onchange="_wfApplyAplusImageCount()" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:5px 8px;border-radius:4px;font-size:11px;cursor:pointer">
+              <option value="6">6 — Pain → Solution → Paradise → Close-up → Install → Warranty</option>
+              <option value="5">5 — Pain → Solution → Paradise → Close-up → Install (skip Warranty)</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- API Usage Tracker -->
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #334155">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <div style="font-size:11px;font-weight:700;color:#fbbf24;text-transform:uppercase;letter-spacing:.5px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              API Cost Tracker
+            </div>
+            <span style="font-size:9px;color:#64748b">Gemini + GPT — local tracking</span>
+          </div>
+          <div id="apiUsagePanel"></div>
+        </div>
+      </div>
+
+      <!-- Model Selection — Full Width -->
+      <div class="panel" style="border:1px solid #a78bfa40;margin-top:12px">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <span style="font-size:13px;font-weight:700;color:#a78bfa">AI Models</span>
+          <span style="font-size:9px;color:#64748b;margin-left:4px">Select preferred models for each task</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+
+          <!-- Image Generation Model -->
+          <div>
+            <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:2px"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Image Generation
+            </label>
+            <select id="cfgModelImageGen" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:6px;font-size:11px;font-family:'Fira Code',monospace;cursor:pointer;transition:.2s">
+              <optgroup label="ByteDance — Seedream (BytePlus ARK)">
+                <option value="seedream-5-0-260128">Seedream 5.0 — newest (refs up to 10, 4K)</option>
+                <option value="seedream-4-5-251128">Seedream 4.5 ($0.045/img)</option>
+                <option value="seedream-4-0-250828">Seedream 4.0 ($0.035/img)</option>
+              </optgroup>
+              <optgroup label="Google — Gemini Native (Nano Banana)">
+                <option value="gemini-3.1-flash-image-preview">Nano Banana 2 — gemini-3.1-flash-image (fast, 4K)</option>
+                <option value="gemini-3-pro-image-preview">Nano Banana Pro — gemini-3-pro-image (studio 4K)</option>
+                <option value="gemini-2.5-flash-image">Nano Banana — gemini-2.5-flash-image (gen+edit)</option>
+              </optgroup>
+              <optgroup label="Google — Imagen 4">
+                <option value="imagen-4.0-ultra-generate-001">Imagen 4 Ultra — 2K ($0.06/img)</option>
+                <option value="imagen-4.0-generate-001">Imagen 4 Standard ($0.04/img)</option>
+                <option value="imagen-4.0-fast-generate-001">Imagen 4 Fast ($0.02/img)</option>
+              </optgroup>
+              <optgroup label="OpenAI — GPT Image">
+                <option value="gpt-image-2">GPT Image 2 — newest (refs via /edits)</option>
+                <option value="gpt-image-1.5">GPT Image 1.5 ($0.04/img)</option>
+                <option value="gpt-image-1">GPT Image 1</option>
+                <option value="gpt-image-1-mini">GPT Image 1 Mini — cheap</option>
+              </optgroup>
+              <optgroup label="v98store — GPT Image (proxy)">
+                <option value="gpt-image-2-v98">GPT Image 2 — v98store source</option>
+              </optgroup>
+              <optgroup label="OpenAI — DALL-E (Legacy)">
+                <option value="dall-e-3">DALL-E 3 (deprecated 05/2026)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- Text / Prompt Generation Model -->
+          <div>
+            <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:2px"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+              Text / Prompt Gen
+            </label>
+            <select id="cfgModelTextGen" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:6px;font-size:11px;font-family:'Fira Code',monospace;cursor:pointer;transition:.2s">
+              <optgroup label="OpenAI — GPT-5 Series">
+                <option value="gpt-5.4">GPT-5.4 (best, 1M ctx)</option>
+                <option value="gpt-5.4-mini">GPT-5.4 Mini (400K ctx)</option>
+                <option value="gpt-5.4-nano">GPT-5.4 Nano (cheap)</option>
+                <option value="gpt-5.2">GPT-5.2</option>
+                <option value="gpt-5.1">GPT-5.1</option>
+                <option value="gpt-5">GPT-5</option>
+                <option value="gpt-5-mini">GPT-5 Mini</option>
+              </optgroup>
+              <optgroup label="OpenAI — GPT-4 Series">
+                <option value="gpt-4.1">GPT-4.1</option>
+                <option value="gpt-4.1-mini">GPT-4.1 Mini</option>
+                <option value="gpt-4.1-nano">GPT-4.1 Nano</option>
+                <option value="gpt-4o">GPT-4o</option>
+                <option value="gpt-4o-mini">GPT-4o Mini</option>
+              </optgroup>
+              <optgroup label="OpenAI — Reasoning (o-series)">
+                <option value="o3">o3</option>
+                <option value="o3-mini">o3 Mini</option>
+                <option value="o4-mini">o4 Mini</option>
+              </optgroup>
+              <optgroup label="Google — Gemini 3 Series">
+                <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro</option>
+                <option value="gemini-3-flash-preview">Gemini 3 Flash</option>
+                <option value="gemini-3.1-flash-lite-preview">Gemini 3.1 Flash Lite</option>
+              </optgroup>
+              <optgroup label="Google — Gemini 2.5 Series">
+                <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- Image Editing Model -->
+          <div>
+            <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:2px"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Image Editing
+            </label>
+            <select id="cfgModelImageEdit" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:6px;font-size:11px;font-family:'Fira Code',monospace;cursor:pointer;transition:.2s">
+              <optgroup label="Google — Gemini Native">
+                <option value="gemini-3.1-flash-image-preview">Nano Banana 2 — gemini-3.1-flash-image (4K)</option>
+                <option value="gemini-3-pro-image-preview">Nano Banana Pro — gemini-3-pro-image (studio)</option>
+                <option value="gemini-2.5-flash-image">Nano Banana — gemini-2.5-flash-image</option>
+              </optgroup>
+              <optgroup label="OpenAI — GPT Image (edit mode)">
+                <option value="gpt-image-2">GPT Image 2 (edit)</option>
+                <option value="gpt-image-1.5">GPT Image 1.5 (edit)</option>
+                <option value="gpt-image-1">GPT Image 1 (edit)</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:6px;align-items:center">
+          <button onclick="saveImageConfig()" style="background:#a78bfa;color:#0f172a;border:none;padding:7px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save All Config
+          </button>
+          <span id="cfgSaveStatus" style="font-size:10px;color:#6ee7b7;opacity:0;transition:.3s"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-tab: Workflow (placeholder) -->
+    <div id="img-workflow" class="img-sc" style="display:none">
+
+      <!-- Workspace Tabs (POD / FBA run in parallel — each opens in its own browser tab) -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:8px 10px;background:#1e293b;border-radius:8px;border:1px solid #334155">
+        <span style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px">Workspace:</span>
+        <button class="wf-type-btn" data-type="pod" onclick="switchProductType('pod')" title="POD workspace — click to open or switch to it" style="background:transparent;color:#64748b;border:1px solid #334155;padding:5px 14px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;transition:.2s">POD (Personalized)</button>
+        <button class="wf-type-btn" data-type="fba" onclick="switchProductType('fba')" title="FBA workspace — click to open or switch to it" style="background:transparent;color:#64748b;border:1px solid #334155;padding:5px 14px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;transition:.2s">FBA (Standard)</button>
+        <span id="wfTypeHint" style="font-size:9px;color:#64748b">Each workspace runs in its own tab — open both side-by-side to work in parallel.</span>
+        <span style="flex:1"></span>
+        <button onclick="wfSaveRun()" style="background:#22c55e20;color:#86efac;border:1px solid #22c55e60;padding:5px 12px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;transition:.2s;margin-right:6px">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save to Gallery
+        </button>
+        <button onclick="wfResetWorkflow()" style="background:#ef444420;color:#fca5a5;border:1px solid #ef444460;padding:5px 12px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;transition:.2s">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>Reset / New Product
+        </button>
+      </div>
+
+      <!-- Step Progress Bar -->
+      <div style="display:flex;gap:2px;margin-bottom:12px;background:#1e293b;border-radius:8px;padding:3px;overflow-x:auto">
+        <button class="wf-step-btn active" data-ws="wf-s1" onclick="switchWfStep(this)" style="flex:1;padding:8px 6px;border:none;background:#a78bfa;color:#0f172a;font-size:10px;font-weight:700;cursor:pointer;border-radius:6px;white-space:nowrap;transition:.2s;min-width:0">
+          <span style="font-size:8px;opacity:.7">B1</span><br>Script
+        </button>
+        <button class="wf-step-btn" data-ws="wf-s2" onclick="switchWfStep(this)" style="flex:1;padding:8px 6px;border:none;background:transparent;color:#64748b;font-size:10px;font-weight:700;cursor:pointer;border-radius:6px;white-space:nowrap;transition:.2s;min-width:0">
+          <span style="font-size:8px;opacity:.7">B2</span><br>Person
+        </button>
+        <button class="wf-step-btn" data-ws="wf-s3" onclick="switchWfStep(this)" style="flex:1;padding:8px 6px;border:none;background:transparent;color:#64748b;font-size:10px;font-weight:700;cursor:pointer;border-radius:6px;white-space:nowrap;transition:.2s;min-width:0">
+          <span style="font-size:8px;opacity:.7">B3</span><br>Product
+        </button>
+        <button class="wf-step-btn" data-ws="wf-s4" onclick="switchWfStep(this)" style="flex:1;padding:8px 6px;border:none;background:transparent;color:#64748b;font-size:10px;font-weight:700;cursor:pointer;border-radius:6px;white-space:nowrap;transition:.2s;min-width:0">
+          <span style="font-size:8px;opacity:.7">B4</span><br>Prompts
+        </button>
+        <button class="wf-step-btn" data-ws="wf-s5" onclick="switchWfStep(this)" style="flex:1;padding:8px 6px;border:none;background:transparent;color:#64748b;font-size:10px;font-weight:700;cursor:pointer;border-radius:6px;white-space:nowrap;transition:.2s;min-width:0">
+          <span style="font-size:8px;opacity:.7">B5</span><br>Generate
+        </button>
+        <button class="wf-step-btn" data-ws="wf-gallery" onclick="switchWfStep(this)" style="flex:1;padding:8px 6px;border:none;background:transparent;color:#64748b;font-size:10px;font-weight:700;cursor:pointer;border-radius:6px;white-space:nowrap;transition:.2s;min-width:0">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> Gallery
+        </button>
+      </div>
+
+      <!-- STEP B1: Competitor Analysis → Image Script -->
+      <div id="wf-s1" class="wf-panel" style="display:block">
+        <div class="panel" style="border:1px solid #a78bfa40">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <span style="background:#a78bfa;color:#0f172a;font-size:10px;font-weight:800;padding:3px 8px;border-radius:4px">B1</span>
+            <span style="font-size:13px;font-weight:700;color:#a78bfa">Competitor Analysis → Image Script</span>
+          </div>
+          <p style="font-size:11px;color:#94a3b8;margin-bottom:12px">Scrape <span style="color:#a78bfa;font-weight:600">đối thủ</span> (marketing / audience / messaging) và <span style="color:#22d3ee;font-weight:600">nhà cung cấp</span> (kích cỡ / chất liệu / specs).</p>
+
+          <!-- Competitor URL Bar -->
+          <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">
+            <span style="background:#a78bfa20;color:#a78bfa;font-size:9px;font-weight:700;padding:3px 7px;border-radius:4px;flex-shrink:0;width:78px;text-align:center">COMPETITOR</span>
+            <input type="text" id="wfScrapeUrl" placeholder="Amazon / Etsy competitor URL — used for marketing positioning, USPs, audience..." style="flex:1;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:8px 12px;border-radius:6px;font-size:11px;transition:.2s" onfocus="this.style.borderColor='#a78bfa'" onblur="this.style.borderColor='#334155'" onkeydown="if(event.key==='Enter')wfScrapeUrl()">
+            <button onclick="wfScrapeUrl()" id="btnWfScrape" style="background:#a78bfa;color:#0f172a;border:none;padding:8px 18px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Scrape
+            </button>
+            <span id="wfScrapeStatus" style="font-size:10px;min-width:60px"></span>
+          </div>
+
+          <!-- Supplier URL Bar -->
+          <div style="display:flex;gap:6px;margin-bottom:12px;align-items:center">
+            <span style="background:#22d3ee20;color:#22d3ee;font-size:9px;font-weight:700;padding:3px 7px;border-radius:4px;flex-shrink:0;width:78px;text-align:center">SUPPLIER</span>
+            <input type="text" id="wfSupplierUrl" placeholder="Supplier / manufacturer URL (AliExpress, 1688, Alibaba, Printify, your factory page) — used for product specs (size, material, weight)..." style="flex:1;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:8px 12px;border-radius:6px;font-size:11px;transition:.2s" onfocus="this.style.borderColor='#22d3ee'" onblur="this.style.borderColor='#334155'" onkeydown="if(event.key==='Enter')wfScrapeSupplier()">
+            <button onclick="wfScrapeSupplier()" id="btnWfScrapeSupplier" style="background:#22d3ee;color:#0f172a;border:none;padding:8px 18px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>Scrape
+            </button>
+            <span id="wfSupplierStatus" style="font-size:10px;min-width:60px"></span>
+          </div>
+
+          <!-- Customer Review Insights (auto-generated after scrape) -->
+          <div id="wfReviewInsightsBar" style="display:none;margin-bottom:12px;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span style="font-size:10px;font-weight:700;color:#22d3ee;text-transform:uppercase;letter-spacing:.5px">Customer Reviews</span>
+              <span id="wfReviewCount" style="font-size:9px;color:#64748b"></span>
+              <span style="flex:1"></span>
+              <button id="btnWfSummarizeReviews" onclick="wfSummarizeReviews()" style="background:#22d3ee20;color:#22d3ee;border:1px solid #22d3ee60;padding:3px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer">Re-summarize</button>
+              <span id="wfReviewSummaryStatus" style="font-size:9px;color:#64748b"></span>
+            </div>
+            <div id="wfReviewSummaryPanel" style="font-size:10px;color:#cbd5e1;display:none;margin-bottom:8px;padding:8px;background:#1e293b;border-radius:6px"></div>
+            <details id="wfRawReviewsDetails" style="margin-top:4px">
+              <summary style="font-size:9px;color:#64748b;cursor:pointer;user-select:none">Show raw reviews</summary>
+              <div id="wfRawReviewsList" style="margin-top:6px;max-height:240px;overflow-y:auto"></div>
+            </details>
+          </div>
+
+          <!-- Scraped Images Preview (hidden initially) -->
+          <div id="wfScrapedImagesBar" style="display:none;margin-bottom:12px;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+              <span style="font-size:9px;font-weight:700;color:#a78bfa;text-transform:uppercase">Listing Images</span>
+              <span id="wfScrapedImgCount" style="font-size:9px;color:#64748b"></span>
+              <span style="flex:1"></span>
+              <span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase;margin-left:12px">A+ Content</span>
+              <span id="wfScrapedAplusCount" style="font-size:9px;color:#64748b"></span>
+            </div>
+            <div id="wfScrapedImages" style="display:flex;gap:4px;overflow-x:auto;padding-bottom:4px"></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div>
+              <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Competitor Info <span style="font-weight:400;text-transform:none">(auto-filled or manual)</span></label>
+              <textarea id="wfCompetitorInfo" rows="10" placeholder="Auto-scraped data will appear here, or paste manually: title, bullet points, key features..." style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:8px 10px;border-radius:6px;font-size:11px;resize:vertical;transition:.2s;font-family:inherit" onfocus="this.style.borderColor='#a78bfa'" onblur="this.style.borderColor='#334155'"></textarea>
+              <label style="font-size:10px;color:#22d3ee;display:block;margin-bottom:4px;margin-top:8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Supplier / Product Specs <span style="font-weight:400;text-transform:none;color:#64748b">(size, material, weight — auto-filled from supplier URL or manual)</span></label>
+              <textarea id="wfMyProductInfo" rows="6" placeholder="Auto-filled from supplier scrape, or paste manually:&#10;- Dimensions: 12 x 8 inch&#10;- Material: 100% cotton canvas + acrylic top layer&#10;- Weight: 250 g&#10;- Color: Natural wood frame&#10;- Other specs..." style="width:100%;background:#0f172a;border:1px solid #22d3ee40;color:#e2e8f0;padding:8px 10px;border-radius:6px;font-size:11px;resize:vertical;transition:.2s;font-family:inherit" onfocus="this.style.borderColor='#22d3ee'" onblur="this.style.borderColor='#22d3ee40'"></textarea>
+            </div>
+            <div>
+              <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Generated Analysis</label>
+              <!-- Section sub-tabs -->
+              <div style="display:flex;gap:1px;background:#0f172a;border:1px solid #334155;border-bottom:none;border-radius:6px 6px 0 0;overflow-x:auto;padding:2px 2px 0">
+                <button class="wfout-tab active" data-wo="wfOut_audience" onclick="switchWfOutTab(this)" style="padding:5px 8px;border:none;background:#1e293b;color:#a78bfa;font-size:9px;font-weight:700;cursor:pointer;border-radius:4px 4px 0 0;white-space:nowrap;transition:.2s">
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px;margin-right:2px"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Audience
+                </button>
+                <button class="wfout-tab" data-wo="wfOut_main" onclick="switchWfOutTab(this)" style="padding:5px 8px;border:none;background:transparent;color:#64748b;font-size:9px;font-weight:700;cursor:pointer;border-radius:4px 4px 0 0;white-space:nowrap;transition:.2s">Main</button>
+                <button class="wfout-tab" data-wo="wfOut_usp" onclick="switchWfOutTab(this)" style="padding:5px 8px;border:none;background:transparent;color:#64748b;font-size:9px;font-weight:700;cursor:pointer;border-radius:4px 4px 0 0;white-space:nowrap;transition:.2s">USP</button>
+                <button class="wfout-tab" data-wo="wfOut_ba" onclick="switchWfOutTab(this)" style="padding:5px 8px;border:none;background:transparent;color:#64748b;font-size:9px;font-weight:700;cursor:pointer;border-radius:4px 4px 0 0;white-space:nowrap;transition:.2s">B-A</button>
+                <button class="wfout-tab" data-wo="wfOut_comp" onclick="switchWfOutTab(this)" style="padding:5px 8px;border:none;background:transparent;color:#64748b;font-size:9px;font-weight:700;cursor:pointer;border-radius:4px 4px 0 0;white-space:nowrap;transition:.2s">Compare</button>
+                <button class="wfout-tab" data-wo="wfOut_feat" onclick="switchWfOutTab(this)" style="padding:5px 8px;border:none;background:transparent;color:#64748b;font-size:9px;font-weight:700;cursor:pointer;border-radius:4px 4px 0 0;white-space:nowrap;transition:.2s">Features</button>
+                <button class="wfout-tab" data-wo="wfOut_detail" onclick="switchWfOutTab(this)" style="padding:5px 8px;border:none;background:transparent;color:#64748b;font-size:9px;font-weight:700;cursor:pointer;border-radius:4px 4px 0 0;white-space:nowrap;transition:.2s">Details</button>
+                <button class="wfout-tab" data-wo="wfOut_guide" onclick="switchWfOutTab(this)" style="padding:5px 8px;border:none;background:transparent;color:#64748b;font-size:9px;font-weight:700;cursor:pointer;border-radius:4px 4px 0 0;white-space:nowrap;transition:.2s">Guide</button>
+              </div>
+              <!-- Section content panels -->
+              <div style="border:1px solid #334155;border-radius:0 0 6px 6px;background:#0f172a;padding:0">
+                <textarea id="wfOut_audience" class="wfout-panel" rows="14" placeholder="Target audience analysis will appear here...&#10;&#10;• Gift Givers: who buys this product as a gift?&#10;• Gift Receivers: who receives this product?" style="display:block;width:100%;background:transparent;border:none;color:#e2e8f0;padding:8px 10px;font-size:11px;resize:vertical;font-family:inherit" readonly></textarea>
+                <textarea id="wfOut_main" class="wfout-panel" rows="14" placeholder="Main image script..." style="display:none;width:100%;background:transparent;border:none;color:#e2e8f0;padding:8px 10px;font-size:11px;resize:vertical;font-family:inherit" readonly></textarea>
+                <textarea id="wfOut_usp" class="wfout-panel" rows="14" placeholder="USP image script..." style="display:none;width:100%;background:transparent;border:none;color:#e2e8f0;padding:8px 10px;font-size:11px;resize:vertical;font-family:inherit" readonly></textarea>
+                <textarea id="wfOut_ba" class="wfout-panel" rows="14" placeholder="Before-After image script..." style="display:none;width:100%;background:transparent;border:none;color:#e2e8f0;padding:8px 10px;font-size:11px;resize:vertical;font-family:inherit" readonly></textarea>
+                <textarea id="wfOut_comp" class="wfout-panel" rows="14" placeholder="Comparison image script..." style="display:none;width:100%;background:transparent;border:none;color:#e2e8f0;padding:8px 10px;font-size:11px;resize:vertical;font-family:inherit" readonly></textarea>
+                <textarea id="wfOut_feat" class="wfout-panel" rows="14" placeholder="Features/Benefits image script..." style="display:none;width:100%;background:transparent;border:none;color:#e2e8f0;padding:8px 10px;font-size:11px;resize:vertical;font-family:inherit" readonly></textarea>
+                <textarea id="wfOut_detail" class="wfout-panel" rows="14" placeholder="Product Details image script..." style="display:none;width:100%;background:transparent;border:none;color:#e2e8f0;padding:8px 10px;font-size:11px;resize:vertical;font-family:inherit" readonly></textarea>
+                <textarea id="wfOut_guide" class="wfout-panel" rows="14" placeholder="Custom Guide image script..." style="display:none;width:100%;background:transparent;border:none;color:#e2e8f0;padding:8px 10px;font-size:11px;resize:vertical;font-family:inherit" readonly></textarea>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+            <button onclick="wfGenerateScript()" id="btnWfScript" style="background:#a78bfa;color:#0f172a;border:none;padding:8px 20px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Generate Script
+            </button>
+            <button onclick="wfNextStep('wf-s2')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">Next: Gen Person →</button>
+            <span id="wfScriptStatus" style="font-size:10px;color:#94a3b8"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP B2: Generate Person Photo -->
+      <div id="wf-s2" class="wf-panel" style="display:none">
+        <div class="panel" style="border:1px solid #a78bfa40">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <span style="background:#a78bfa;color:#0f172a;font-size:10px;font-weight:800;padding:3px 8px;border-radius:4px">B2</span>
+            <span style="font-size:13px;font-weight:700;color:#a78bfa">Generate Realistic Person</span>
+          </div>
+          <p style="font-size:11px;color:#94a3b8;margin-bottom:12px">Generate TWO persons with different roles. POD = <strong style="color:#e2e8f0">Gift Receiver (A) + Gift Giver (B)</strong>. FBA = <strong style="color:#e2e8f0">Main User / Installer (A) + Beneficiary / Bystander (B)</strong>. Both persons are used across listing + A+ images.</p>
+
+          <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <label for="wfB2ImageGenModel" style="font-size:10px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap">B2 Person Image Model</label>
+            <select id="wfB2ImageGenModel" onchange="wfSaveB2Model()" style="flex:1;min-width:240px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:6px 10px;border-radius:5px;font-size:10px;font-family:'Fira Code',monospace;cursor:pointer;transition:.2s">
+              <optgroup label="ByteDance — Seedream (BytePlus ARK)">
+                <option value="seedream-5-0-260128">Seedream 5.0 — newest (refs up to 10, 4K)</option>
+                <option value="seedream-4-5-251128">Seedream 4.5 ($0.045/img)</option>
+                <option value="seedream-4-0-250828">Seedream 4.0 ($0.035/img)</option>
+              </optgroup>
+              <optgroup label="Google — Gemini Native (Nano Banana)">
+                <option value="gemini-3-pro-image-preview" selected>Nano Banana Pro — gemini-3-pro-image (default, photorealism)</option>
+                <option value="gemini-3.1-flash-image-preview">Nano Banana 2 — gemini-3.1-flash-image (fast)</option>
+                <option value="gemini-2.5-flash-image">Nano Banana — gemini-2.5-flash-image</option>
+              </optgroup>
+              <optgroup label="Google — Imagen 4">
+                <option value="imagen-4.0-ultra-generate-001">Imagen 4 Ultra ($0.06/img)</option>
+                <option value="imagen-4.0-generate-001">Imagen 4 Standard ($0.04/img)</option>
+              </optgroup>
+              <optgroup label="OpenAI — GPT Image">
+                <option value="gpt-image-2">GPT Image 2 — newest</option>
+                <option value="gpt-image-1.5">GPT Image 1.5</option>
+                <option value="gpt-image-1">GPT Image 1</option>
+              </optgroup>
+              <optgroup label="v98store — GPT Image (proxy)">
+                <option value="gpt-image-2-v98">GPT Image 2 — v98store source</option>
+              </optgroup>
+            </select>
+            <span style="font-size:9px;color:#64748b;font-style:italic">Used only for Person A &amp; B in B2 — independent from the global model setting.</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <!-- PERSON A -->
+            <div style="background:#0f172a;border:1px solid #a78bfa40;border-radius:8px;padding:12px">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+                <span style="background:#a78bfa;color:#0f172a;font-size:9px;font-weight:800;padding:2px 7px;border-radius:3px">A</span>
+                <span id="wfPersonARoleLabel" style="font-size:11px;font-weight:700;color:#a78bfa">Main Role (POD: Receiver / FBA: User)</span>
+              </div>
+              <label style="font-size:9px;color:#94a3b8;display:block;margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Description</label>
+              <textarea id="wfPersonPromptA" rows="4" placeholder="Describe Person A — age, gender, ethnicity, expression, clothing, pose..." style="width:100%;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:7px 9px;border-radius:5px;font-size:10px;resize:vertical;transition:.2s;font-family:inherit" onfocus="this.style.borderColor='#a78bfa'" onblur="this.style.borderColor='#334155'"></textarea>
+              <div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap">
+                <button onclick="wfGeneratePerson('a')" id="btnWfPersonA" style="background:#a78bfa;color:#0f172a;border:none;padding:6px 14px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;transition:.2s">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:2px"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Generate A
+                </button>
+                <button onclick="document.getElementById('wfPersonUploadA').click()" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:6px 12px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;transition:.2s">Upload A</button>
+                <span id="wfPersonStatusA" style="font-size:9px;color:#94a3b8"></span>
+              </div>
+              <div id="wfPersonPreviewA" style="width:100%;aspect-ratio:1;background:#1e293b;border:1px dashed #334155;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-top:8px">
+                <div id="wfPersonPlaceholderA" style="text-align:center;color:#475569">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 22a8 8 0 0116 0"/></svg>
+                  <div style="font-size:9px;margin-top:3px">Person A</div>
+                </div>
+              </div>
+              <input type="file" id="wfPersonUploadA" accept="image/*" style="display:none" onchange="wfPreviewUpload(this,'wfPersonPreviewA','wfPersonPlaceholderA')">
+            </div>
+
+            <!-- PERSON B -->
+            <div style="background:#0f172a;border:1px solid #fbbf2440;border-radius:8px;padding:12px">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+                <span style="background:#fbbf24;color:#0f172a;font-size:9px;font-weight:800;padding:2px 7px;border-radius:3px">B</span>
+                <span id="wfPersonBRoleLabel" style="font-size:11px;font-weight:700;color:#fbbf24">Secondary Role (POD: Giver / FBA: Beneficiary)</span>
+              </div>
+              <label style="font-size:9px;color:#94a3b8;display:block;margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Description</label>
+              <textarea id="wfPersonPromptB" rows="4" placeholder="Describe Person B — a DIFFERENT person from A (age, gender, ethnicity...)" style="width:100%;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:7px 9px;border-radius:5px;font-size:10px;resize:vertical;transition:.2s;font-family:inherit" onfocus="this.style.borderColor='#fbbf24'" onblur="this.style.borderColor='#334155'"></textarea>
+              <div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap">
+                <button onclick="wfGeneratePerson('b')" id="btnWfPersonB" style="background:#fbbf24;color:#0f172a;border:none;padding:6px 14px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;transition:.2s">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:2px"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Generate B
+                </button>
+                <button onclick="document.getElementById('wfPersonUploadB').click()" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:6px 12px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;transition:.2s">Upload B</button>
+                <span id="wfPersonStatusB" style="font-size:9px;color:#94a3b8"></span>
+              </div>
+              <div id="wfPersonPreviewB" style="width:100%;aspect-ratio:1;background:#1e293b;border:1px dashed #334155;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-top:8px">
+                <div id="wfPersonPlaceholderB" style="text-align:center;color:#475569">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 22a8 8 0 0116 0"/></svg>
+                  <div style="font-size:9px;margin-top:3px">Person B</div>
+                </div>
+              </div>
+              <input type="file" id="wfPersonUploadB" accept="image/*" style="display:none" onchange="wfPreviewUpload(this,'wfPersonPreviewB','wfPersonPlaceholderB')">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button onclick="wfNextStep('wf-s1')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">← Back</button>
+            <button onclick="wfNextStep('wf-s3')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">Next: Product →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP B3: Upload Product Main Image -->
+      <div id="wf-s3" class="wf-panel" style="display:none">
+        <div class="panel" style="border:1px solid #a78bfa40">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <span style="background:#a78bfa;color:#0f172a;font-size:10px;font-weight:800;padding:3px 8px;border-radius:4px">B3</span>
+            <span style="font-size:13px;font-weight:700;color:#a78bfa">Upload Product Main Image</span>
+          </div>
+          <p style="font-size:11px;color:#94a3b8;margin-bottom:12px">Upload your actual product main image. This image will be used as reference in all B5 listing images to ensure product consistency.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+            <div>
+              <div id="wfProductPreview" style="width:100%;min-height:300px;background:#0f172a;border:2px dashed #a78bfa40;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:.2s" onclick="document.getElementById('wfProductUpload').click()">
+                <div id="wfProductPlaceholder" style="text-align:center;color:#475569;padding:20px">
+                  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5" style="margin-bottom:10px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <div style="font-size:12px;color:#a78bfa;font-weight:600;margin-bottom:4px">Click to upload product image</div>
+                  <div style="font-size:10px;color:#64748b">PNG, JPG — your actual product main photo</div>
+                </div>
+              </div>
+              <input type="file" id="wfProductUpload" accept="image/*" style="display:none" onchange="wfPreviewUpload(this,'wfProductPreview','wfProductPlaceholder')">
+              <div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap">
+                <button onclick="document.getElementById('wfProductUpload').click()" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:6px 14px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;transition:.2s">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload
+                </button>
+                <button onclick="wfGenerateProductFromCompetitor()" id="btnWfGenFromComp" style="background:#a78bfa;color:#0f172a;border:none;padding:6px 14px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;transition:.2s" disabled title="Scrape Amazon/Etsy link in B1 first">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Generate from Competitor
+                </button>
+              </div>
+              <span id="wfProductStatus" style="font-size:10px;color:#94a3b8;display:block;margin-top:6px"></span>
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid #334155">
+                <label style="font-size:10px;color:#a78bfa;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Physical size <span style="color:#fbbf24">(important for size consistency)</span></label>
+                <input type="text" id="wfProductSize" placeholder="e.g. 14-inch pillow, 6-inch acrylic standee, 4-inch keychain, 11oz mug, M-size t-shirt" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:5px;font-size:11px;font-family:inherit;transition:.2s" onfocus="this.style.borderColor='#a78bfa'" onblur="this.style.borderColor='#334155'">
+                <div style="font-size:9px;color:#64748b;margin-top:3px;line-height:1.4">Tells AI the REAL physical size so the product appears at correct scale relative to person/hand/environment across ALL generated images.</div>
+              </div>
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid #334155">
+                <label style="font-size:10px;color:#a78bfa;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Headline color palette <span style="color:#fbbf24">(unifies font color across all images)</span></label>
+                <input type="text" id="wfHeadlineColors" placeholder="e.g. navy + cyan + gold accents | warm cream → caramel → espresso | #1E3A8A → #2BD1FC → #FFD700" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:5px;font-size:11px;font-family:inherit;transition:.2s" onfocus="this.style.borderColor='#a78bfa'" onblur="this.style.borderColor='#334155'">
+                <div style="font-size:9px;color:#64748b;margin-top:3px;line-height:1.4">Lock the EXACT gradient/colors used for headlines across ALL 6 listing + A+ images. If empty, AI auto-derives from product (per-image) — which causes drift.</div>
+              </div>
+              <input type="hidden" id="wfGazeMode" value="camera">
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid #334155">
+                <label style="font-size:10px;color:#a78bfa;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Before/After mode <span style="color:#fbbf24">(applied to B5 Before-After image)</span></label>
+                <select id="wfBaMode" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:5px;font-size:11px;font-family:inherit;cursor:pointer;transition:.2s">
+                  <option value="receiver">Receiver pain — buyer SAD without the product (BEFORE: receiver alone, no product. AFTER: BOTH receiver + giver, with product)</option>
+                  <option value="giver">Giver pain — gift-giver STUCK / can't think of a gift (BEFORE: giver alone struggling, no product. AFTER: BOTH giver + receiver, with the gift)</option>
+                </select>
+                <div style="font-size:9px;color:#64748b;margin-top:3px;line-height:1.4">Pick which emotional pain to dramatize. The AFTER side ALWAYS shows both giver + receiver together with the product. Used for POD products only.</div>
+              </div>
+            </div>
+            <div style="background:#1e293b;border-radius:8px;padding:14px">
+              <div style="font-size:10px;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">How this image is used</div>
+              <div style="font-size:10px;color:#94a3b8;line-height:1.6">
+                <div style="display:flex;gap:6px;margin-bottom:8px;align-items:start">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2" style="flex-shrink:0;margin-top:1px"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>All B5 images will use this <strong style="color:#e2e8f0">exact product</strong> — same shape, design, and appearance</span>
+                </div>
+                <div style="display:flex;gap:6px;margin-bottom:8px;align-items:start">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2" style="flex-shrink:0;margin-top:1px"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>AI will place your product in lifestyle scenes with the <strong style="color:#e2e8f0">person from B2</strong></span>
+                </div>
+                <div style="display:flex;gap:6px;margin-bottom:8px;align-items:start">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2" style="flex-shrink:0;margin-top:1px"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Ensures <strong style="color:#e2e8f0">consistency</strong> across all 6 listing images</span>
+                </div>
+                <div style="display:flex;gap:6px;align-items:start">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" style="flex-shrink:0;margin-top:1px"><path d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span>Use your <strong style="color:#fbbf24">real product photo</strong> for best results — not AI generated</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- ====== B3.5: PRODUCT VARIANTS (auto redesign on Flow) ====== -->
+          <div style="margin-top:18px;padding:14px;background:linear-gradient(135deg,#0f172a,#1e1b2e);border:1px solid #f59e0b40;border-radius:8px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+              <span style="background:#f59e0b;color:#0f172a;font-size:9px;font-weight:800;padding:3px 7px;border-radius:4px">B3.5</span>
+              <span style="font-size:12px;font-weight:700;color:#fbbf24">Product Variants — Auto Redesign on Flow</span>
+              <span style="font-size:9px;color:#64748b">→ Gen N phiên bản từ B3 product (color / design / angle / hero / lifestyle). Chạy trên Flow extension.</span>
+            </div>
+            <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;align-items:end">
+              <div>
+                <label style="font-size:9px;color:#94a3b8;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px">Variation axis</label>
+                <select id="wfVariantAxis" onchange="wfUpdateVariantAxisHint()" style="background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 8px;border-radius:4px;font-size:11px">
+                  <option value="idea" selected>💡 Fresh Ideas (POD) — same product, new design ideas</option>
+                  <option value="design">Art-style variants (same idea, different art style)</option>
+                  <option value="personalization">Personalization variants (tên/ảnh placeholder)</option>
+                  <option value="color">Color variants (đổi màu base)</option>
+                  <option value="angle">Angle variants (góc chụp)</option>
+                  <option value="hero">Hero shots (clean isolated)</option>
+                  <option value="lifestyle">Lifestyle context (bối cảnh)</option>
+                  <option value="material">Material/finish variants</option>
+                  <option value="custom">Custom (tự viết axis)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:9px;color:#94a3b8;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px">Số variant</label>
+                <select id="wfVariantCount" style="background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 8px;border-radius:4px;font-size:11px">
+                  <option value="2">2</option>
+                  <option value="4" selected>4</option>
+                  <option value="6">6</option>
+                  <option value="8">8</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:9px;color:#94a3b8;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px" title="Bắt buộc tất cả variants cùng mùa vụ với product gốc. Bỏ trống = AI tự brainstorm đa mùa vụ.">🔒 Lock occasion</label>
+                <input type="text" id="wfVariantOccasion" placeholder="VD: Father's Day / Christmas / anniversary — bỏ trống = ko lock" style="background:#1e293b;border:1px solid #475569;color:#fbbf24;padding:5px 8px;border-radius:4px;font-size:11px;width:240px;font-family:inherit;font-weight:600">
+              </div>
+              <div title="Bật cho sản phẩm decor / wreath / sign / ornament KHÔNG có ô face. Variants chỉ redesign idea + iconography, KHÔNG ép face-cutout, KHÔNG attach B2 face khi gửi Flow.">
+                <label style="font-size:9px;color:#94a3b8;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px">🎨 No-face design</label>
+                <label style="display:inline-flex;align-items:center;gap:6px;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 10px;border-radius:4px;font-size:11px;cursor:pointer;transition:all .2s ease-out;user-select:none" onmouseover="this.style.borderColor='#fbbf24'" onmouseout="this.style.borderColor='#475569'">
+                  <input type="checkbox" id="wfVariantNoFace" style="margin:0;cursor:pointer;accent-color:#fbbf24">
+                  <span>Decor / sign / wreath</span>
+                </label>
+              </div>
+              <div style="flex:1;min-width:240px">
+                <label style="font-size:9px;color:#94a3b8;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px" id="wfVariantAxisInputLabel">Axis hint (optional)</label>
+                <input type="text" id="wfVariantAxisInput" placeholder="Idea: bỏ trống để AI tự brainstorm 4 niche khác nhau. Hoặc gợi ý: 'tập trung dad gifts: fishing, BBQ, coffee, golf'" style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 8px;border-radius:4px;font-size:11px;font-family:inherit">
+              </div>
+              <button onclick="wfGenerateVariantPrompts()" id="btnWfVariantPrompts" style="background:#f59e0b;color:#0f172a;border:none;padding:7px 14px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;transition:.2s">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>1. Generate Prompts
+              </button>
+              <button onclick="wfSendVariantsToFlow()" id="btnWfVariantSend" style="background:#10b981;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;transition:.2s" title="Send variant prompts + B3 product image sang Flow extension. Flow attach product làm ref cho mỗi variant prompt → tải về N variant ảnh.">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M5 12h14M13 6l6 6-6 6"/></svg>2. Send to Flow
+              </button>
+              <span id="wfVariantStatus" style="font-size:10px;color:#94a3b8;align-self:center"></span>
+            </div>
+            <div id="wfVariantPromptsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px"></div>
+            <div style="margin-top:8px;padding:6px 10px;background:#0f172a;border:1px solid #334155;border-radius:6px;font-size:10px;color:#94a3b8">
+              💡 <b style="color:#fbbf24">Tip:</b> Variants sẽ tải về thư mục <code style="background:#1e293b;padding:1px 4px;border-radius:3px;color:#fbbf24">zecom-swap/</code> của extension. Sau khi pick được variant ưng ý, <b>upload lại lên B3 phía trên</b> để dùng cho B4-B5.
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button onclick="wfNextStep('wf-s2')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">← Back</button>
+            <button onclick="wfNextStep('wf-s4')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">Next: Prompts →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP B4: Generate Prompts from Script -->
+      <div id="wf-s4" class="wf-panel" style="display:none">
+        <div class="panel" style="border:1px solid #a78bfa40">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <span style="background:#a78bfa;color:#0f172a;font-size:10px;font-weight:800;padding:3px 8px;border-radius:4px">B4</span>
+            <span style="font-size:13px;font-weight:700;color:#a78bfa">Generate Image Prompts</span>
+          </div>
+          <p style="font-size:11px;color:#94a3b8;margin-bottom:12px">Transform the image script into individual prompts for each listing image type (USP, Before-After, Comparison, Features, Details, Custom Guide).</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div>
+              <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Image Script (from B1)</label>
+              <textarea id="wfScriptInput" rows="12" placeholder="Paste or load the image script from Step B1..." style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:8px 10px;border-radius:6px;font-size:11px;resize:vertical;transition:.2s;font-family:inherit" onfocus="this.style.borderColor='#a78bfa'" onblur="this.style.borderColor='#334155'"></textarea>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button onclick="wfLoadScript()" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:6px 12px;border-radius:6px;font-size:10px;cursor:pointer;transition:.2s">Load from B1</button>
+                <button onclick="wfGeneratePrompts()" id="btnWfPrompts" style="background:#a78bfa;color:#0f172a;border:none;padding:8px 20px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Generate All Prompts
+                </button>
+                <span id="wfPromptsStatus" style="font-size:10px;color:#94a3b8;align-self:center"></span>
+              </div>
+            </div>
+            <div style="max-height:400px;overflow-y:auto;padding-right:4px">
+              <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Generated Prompts (editable)</label>
+              <div id="wfPromptsList">
+                <div style="margin-bottom:8px"><span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase">USP</span><textarea id="wfPrompt_usp" rows="3" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:4px;font-size:10px;resize:vertical;margin-top:2px;font-family:inherit" placeholder="USP image prompt..."></textarea></div>
+                <div style="margin-bottom:8px"><span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase">Before-After</span><textarea id="wfPrompt_ba" rows="3" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:4px;font-size:10px;resize:vertical;margin-top:2px;font-family:inherit" placeholder="Before-After image prompt..."></textarea></div>
+                <div style="margin-bottom:8px"><span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase">Comparison</span><textarea id="wfPrompt_comp" rows="3" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:4px;font-size:10px;resize:vertical;margin-top:2px;font-family:inherit" placeholder="Comparison image prompt..."></textarea></div>
+                <div style="margin-bottom:8px"><span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase">Features / Benefits</span><textarea id="wfPrompt_feat" rows="3" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:4px;font-size:10px;resize:vertical;margin-top:2px;font-family:inherit" placeholder="Features/Benefits image prompt..."></textarea></div>
+                <div style="margin-bottom:8px"><span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase">Product Details</span><textarea id="wfPrompt_detail" rows="3" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:4px;font-size:10px;resize:vertical;margin-top:2px;font-family:inherit" placeholder="Product detail image prompt..."></textarea></div>
+                <div style="margin-bottom:8px"><span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase">Custom Guide</span><textarea id="wfPrompt_guide" rows="3" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:4px;font-size:10px;resize:vertical;margin-top:2px;font-family:inherit" placeholder="Custom guide image prompt..."></textarea></div>
+
+                <!-- A+ Content prompts (6 slots) — ONE textarea per slot holds the FULL MERGED prompt
+                     (base scene + slot rules + FBA narrative + size + text rules + headline gradient + ref prefix).
+                     Empty = generator falls back to fresh computation. -->
+                <div style="margin-top:14px;padding-top:10px;border-top:1px dashed #334155">
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    <span style="font-size:10px;font-weight:700;color:#fbbf24;text-transform:uppercase;letter-spacing:.5px">A+ Content Prompts (Full Merged)</span>
+                    <span style="font-size:9px;color:#64748b">ONE block per slot = base + slot rules + FBA narrative + size + text + gradient + ref. Edit freely. Mobile size auto-swapped at gen time.</span>
+                    <span style="flex:1"></span>
+                    <button onclick="wfBuildFullAplusPrompts()" style="background:#fbbf24;color:#0f172a;border:none;padding:5px 11px;border-radius:4px;font-size:10px;font-weight:700;cursor:pointer" title="Compute the FULL merged prompt for all 6 A+ images (base + rules + narrative + size + text rules + gradient + ref) and write it into the 6 textareas below. Overwrites any existing content.">Build / Rebuild Full Prompts</button>
+                  </div>
+                  <div style="margin-bottom:8px"><span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase">1. Pain</span><textarea id="wfAplusBasePrompt_0" rows="12" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:4px;font-size:10px;resize:vertical;margin-top:2px;font-family:Consolas,'Fira Code',monospace;line-height:1.45" placeholder="A+ Pain — empty = generator builds fresh at gen time. Click 'Build / Rebuild Full Prompts' to materialize the full merged prompt here for editing."></textarea></div>
+                  <div style="margin-bottom:8px"><span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase">2. Solution + Functions</span><textarea id="wfAplusBasePrompt_1" rows="12" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:4px;font-size:10px;resize:vertical;margin-top:2px;font-family:Consolas,'Fira Code',monospace;line-height:1.45" placeholder="A+ Solution — empty = generator builds fresh. Click Build to materialize here."></textarea></div>
+                  <div style="margin-bottom:8px"><span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase">3. Paradise (Benefits)</span><textarea id="wfAplusBasePrompt_2" rows="12" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:4px;font-size:10px;resize:vertical;margin-top:2px;font-family:Consolas,'Fira Code',monospace;line-height:1.45" placeholder="A+ Paradise — empty = generator builds fresh. Click Build to materialize here."></textarea></div>
+                  <div style="margin-bottom:8px"><span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase">4. Close-up Details</span><textarea id="wfAplusBasePrompt_3" rows="12" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:4px;font-size:10px;resize:vertical;margin-top:2px;font-family:Consolas,'Fira Code',monospace;line-height:1.45" placeholder="A+ Close-up — empty = generator builds fresh. Click Build to materialize here."></textarea></div>
+                  <div style="margin-bottom:8px"><span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase">5. Installation Guide</span><textarea id="wfAplusBasePrompt_4" rows="12" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:4px;font-size:10px;resize:vertical;margin-top:2px;font-family:Consolas,'Fira Code',monospace;line-height:1.45" placeholder="A+ Install — empty = generator builds fresh. Click Build to materialize here."></textarea></div>
+                  <div style="margin-bottom:8px"><span style="font-size:9px;font-weight:700;color:#fbbf24;text-transform:uppercase">6. Warranty / Care</span><textarea id="wfAplusBasePrompt_5" rows="12" style="width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:4px;font-size:10px;resize:vertical;margin-top:2px;font-family:Consolas,'Fira Code',monospace;line-height:1.45" placeholder="A+ Warranty — empty = generator builds fresh. Click Build to materialize here."></textarea></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- ====== B4 sub-section: VIDEO SCRIPT (cinematic, multi-scene) ====== -->
+          <div style="margin-top:18px;padding:14px;background:#0f172a;border:1px solid #334155;border-radius:8px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+              <span style="background:#ec4899;color:#0f172a;font-size:9px;font-weight:800;padding:3px 7px;border-radius:4px">VIDEO</span>
+              <span style="font-size:12px;font-weight:700;color:#f9a8d4">Cinematic Video Script (multi-scene)</span>
+              <span style="font-size:9px;color:#64748b">→ Dùng cho Flow Veo / Omni-Flash. Tự sinh từ main script + image prompts + B2 person + B3 product.</span>
+            </div>
+            <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;align-items:end">
+              <div>
+                <label style="font-size:9px;color:#94a3b8;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px">Scenes</label>
+                <select id="wfVideoScenes" style="background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 8px;border-radius:4px;font-size:11px">
+                  <option value="3">3 scenes</option>
+                  <option value="4" selected>4 scenes</option>
+                  <option value="5">5 scenes</option>
+                  <option value="6">6 scenes</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:9px;color:#94a3b8;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px">Sec / scene</label>
+                <select id="wfVideoSecPerScene" style="background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 8px;border-radius:4px;font-size:11px">
+                  <option value="4" selected>4s (Omni-Flash)</option>
+                  <option value="6">6s</option>
+                  <option value="8">8s</option>
+                  <option value="10">10s (Veo)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:9px;color:#94a3b8;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px">Style preset</label>
+                <select id="wfVideoStyle" style="background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 8px;border-radius:4px;font-size:11px">
+                  <option value="warm-lifestyle" selected>Warm Cinematic Lifestyle</option>
+                  <option value="bright-ugc">Bright UGC / iPhone candid</option>
+                  <option value="dramatic-cinematic">Dramatic Cinematic (golden hour)</option>
+                  <option value="emotional-gift">Emotional Gift (POD)</option>
+                  <option value="product-demo">Product Demo (FBA, infomercial)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:9px;color:#94a3b8;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px">Aspect</label>
+                <select id="wfVideoAspect" style="background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 8px;border-radius:4px;font-size:11px">
+                  <option value="16:9" selected>16:9 (landscape)</option>
+                  <option value="9:16">9:16 (vertical / Reels)</option>
+                  <option value="1:1">1:1 (square)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:9px;color:#94a3b8;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px">Voiceover</label>
+                <select id="wfVideoVO" style="background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 8px;border-radius:4px;font-size:11px">
+                  <option value="none" selected>No VO (music only)</option>
+                  <option value="vo-en">English VO</option>
+                  <option value="vo-text-overlay">Text overlay only</option>
+                </select>
+              </div>
+              <button onclick="wfGenerateVideoScript()" id="btnWfVideoScript" style="background:#ec4899;color:#0f172a;border:none;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;transition:.2s">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Generate Video Script
+              </button>
+              <button onclick="wfClearVideoScript()" style="background:#1e293b;color:#94a3b8;border:1px solid #475569;padding:6px 10px;border-radius:6px;font-size:10px;cursor:pointer;transition:.2s">Clear</button>
+              <span id="wfVideoScriptStatus" style="font-size:10px;color:#94a3b8;align-self:center"></span>
+            </div>
+            <textarea id="wfVideoScript" rows="14" placeholder="Click Generate Video Script — output sẽ ở đây với format SCENE 1 (0-4s) ... SCENE N (...) + Style + Audio. Mỗi scene self-contained để paste sang Flow." style="width:100%;background:#020617;border:1px solid #475569;color:#fbcfe8;padding:10px 12px;border-radius:6px;font-size:11px;line-height:1.55;resize:vertical;font-family:'Fira Code',Consolas,monospace" onfocus="this.style.borderColor='#ec4899'" onblur="this.style.borderColor='#475569'"></textarea>
+            <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+              <button onclick="wfCopyVideoScript()" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:5px 10px;border-radius:4px;font-size:10px;cursor:pointer">📋 Copy all</button>
+              <button onclick="wfCopyVideoScene(1)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:5px 10px;border-radius:4px;font-size:10px;cursor:pointer">Copy Scene 1</button>
+              <button onclick="wfCopyVideoScene(2)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:5px 10px;border-radius:4px;font-size:10px;cursor:pointer">Copy Scene 2</button>
+              <button onclick="wfCopyVideoScene(3)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:5px 10px;border-radius:4px;font-size:10px;cursor:pointer">Copy Scene 3</button>
+              <button onclick="wfCopyVideoScene(4)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:5px 10px;border-radius:4px;font-size:10px;cursor:pointer">Copy Scene 4</button>
+              <button onclick="wfCopyVideoScene(5)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:5px 10px;border-radius:4px;font-size:10px;cursor:pointer">Copy Scene 5</button>
+              <button onclick="wfCopyVideoScene(6)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:5px 10px;border-radius:4px;font-size:10px;cursor:pointer">Copy Scene 6</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button onclick="wfNextStep('wf-s3')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">← Back</button>
+            <button onclick="wfNextStep('wf-s5')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">Next: Generate Images →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP B5: Generate Final Images -->
+      <div id="wf-s5" class="wf-panel" style="display:none">
+        <div class="panel" style="border:1px solid #a78bfa40">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <span style="background:#a78bfa;color:#0f172a;font-size:10px;font-weight:800;padding:3px 8px;border-radius:4px">B5</span>
+            <span style="font-size:13px;font-weight:700;color:#a78bfa">Generate Final Listing Images</span>
+          </div>
+          <p style="font-size:11px;color:#94a3b8;margin-bottom:12px">Use prompts + person photo + product photo to generate each listing image. Click individual buttons or "Generate All".</p>
+
+          <!-- Reference images from B2 + B3 -->
+          <div id="wfB5RefBar" style="display:flex;gap:10px;margin-bottom:12px;padding:8px 10px;background:#0f172a;border:1px solid #334155;border-radius:6px;align-items:center">
+            <span style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;white-space:nowrap">Reference:</span>
+            <div style="display:flex;align-items:center;gap:4px">
+              <div id="wfB5PersonThumb" style="width:36px;height:36px;background:#1e293b;border-radius:4px;border:1px dashed #475569;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <span style="font-size:9px;color:#475569">Person (B2)</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px">
+              <div id="wfB5ProductThumb" style="width:36px;height:36px;background:#1e293b;border-radius:4px;border:1px dashed #475569;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <span style="font-size:9px;color:#475569">Product (B3)</span>
+            </div>
+            <span id="wfB5RefStatus" style="font-size:9px;color:#64748b;margin-left:auto"></span>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+            <button onclick="wfGenerateAllImages()" style="background:#a78bfa;color:#0f172a;border:none;padding:8px 20px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Generate All 6 Images
+            </button>
+            <button onclick="wfSendToFlowExtension()" style="background:#10b981;color:#fff;border:none;padding:8px 20px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s" title="Gửi 2 person prompts (B2) + 6 listing prompts (B4) + product image (B3) sang Zecom Product Swap extension để chạy trên Google Flow (labs.google).&#10;&#10;Pipeline: extension gen 2 person trước → upload [product + 2 person] làm ref → chạy 6 listing prompts với 3 ref attached.">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Send to Flow Extension
+            </button>
+            <span id="wfGenAllStatus" style="font-size:10px;color:#94a3b8;align-self:center"></span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px" id="wfImageGrid">
+            <!-- Template for each card: image + edit prompt + generate/re-gen -->
+            <div class="wf-img-card" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px;transition:.2s">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:10px;font-weight:700;color:#fbbf24">USP</span>
+                <div style="display:flex;gap:3px">
+                  <button onclick="wfToggleEdit('usp')" style="background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 6px;border-radius:4px;font-size:9px;cursor:pointer;transition:.2s" title="Edit prompt">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button onclick="wfGenSingle('usp')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer;transition:.2s">Generate</button>
+                </div>
+              </div>
+              <div id="wfImg_usp" style="width:100%;aspect-ratio:1;background:#1e293b;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div id="wfEdit_usp" style="display:none;margin-top:6px">
+                <textarea id="wfEditPrompt_usp" rows="3" placeholder="Edit: describe changes to this image..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea>
+                <button onclick="wfEditImage('usp')" style="background:#a78bfa;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px;transition:.2s">Re-generate with edits</button>
+              </div>
+            </div>
+            <div class="wf-img-card" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px;transition:.2s">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:10px;font-weight:700;color:#fbbf24">Before-After</span>
+                <div style="display:flex;gap:3px">
+                  <button onclick="wfToggleEdit('ba')" style="background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 6px;border-radius:4px;font-size:9px;cursor:pointer;transition:.2s" title="Edit prompt">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button onclick="wfGenSingle('ba')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer;transition:.2s">Generate</button>
+                </div>
+              </div>
+              <div id="wfImg_ba" style="width:100%;aspect-ratio:1;background:#1e293b;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div id="wfEdit_ba" style="display:none;margin-top:6px">
+                <textarea id="wfEditPrompt_ba" rows="3" placeholder="Edit: describe changes..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea>
+                <button onclick="wfEditImage('ba')" style="background:#a78bfa;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px;transition:.2s">Re-generate with edits</button>
+              </div>
+            </div>
+            <div class="wf-img-card" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px;transition:.2s">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:10px;font-weight:700;color:#fbbf24">Comparison</span>
+                <div style="display:flex;gap:3px">
+                  <button onclick="wfToggleEdit('comp')" style="background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 6px;border-radius:4px;font-size:9px;cursor:pointer;transition:.2s" title="Edit prompt">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button onclick="wfGenSingle('comp')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer;transition:.2s">Generate</button>
+                </div>
+              </div>
+              <div id="wfImg_comp" style="width:100%;aspect-ratio:1;background:#1e293b;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div id="wfEdit_comp" style="display:none;margin-top:6px">
+                <textarea id="wfEditPrompt_comp" rows="3" placeholder="Edit: describe changes..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea>
+                <button onclick="wfEditImage('comp')" style="background:#a78bfa;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px;transition:.2s">Re-generate with edits</button>
+              </div>
+            </div>
+            <div class="wf-img-card" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px;transition:.2s">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:10px;font-weight:700;color:#fbbf24">Features</span>
+                <div style="display:flex;gap:3px">
+                  <button onclick="wfToggleEdit('feat')" style="background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 6px;border-radius:4px;font-size:9px;cursor:pointer;transition:.2s" title="Edit prompt">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button onclick="wfGenSingle('feat')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer;transition:.2s">Generate</button>
+                </div>
+              </div>
+              <div id="wfImg_feat" style="width:100%;aspect-ratio:1;background:#1e293b;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div id="wfEdit_feat" style="display:none;margin-top:6px">
+                <textarea id="wfEditPrompt_feat" rows="3" placeholder="Edit: describe changes..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea>
+                <button onclick="wfEditImage('feat')" style="background:#a78bfa;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px;transition:.2s">Re-generate with edits</button>
+              </div>
+            </div>
+            <div class="wf-img-card" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px;transition:.2s">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:10px;font-weight:700;color:#fbbf24">Details</span>
+                <div style="display:flex;gap:3px">
+                  <button onclick="wfToggleEdit('detail')" style="background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 6px;border-radius:4px;font-size:9px;cursor:pointer;transition:.2s" title="Edit prompt">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button onclick="wfGenSingle('detail')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer;transition:.2s">Generate</button>
+                </div>
+              </div>
+              <div id="wfImg_detail" style="width:100%;aspect-ratio:1;background:#1e293b;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div id="wfEdit_detail" style="display:none;margin-top:6px">
+                <textarea id="wfEditPrompt_detail" rows="3" placeholder="Edit: describe changes..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea>
+                <button onclick="wfEditImage('detail')" style="background:#a78bfa;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px;transition:.2s">Re-generate with edits</button>
+              </div>
+            </div>
+            <div class="wf-img-card" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px;transition:.2s">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:10px;font-weight:700;color:#fbbf24">Custom Guide</span>
+                <div style="display:flex;gap:3px">
+                  <button onclick="wfToggleEdit('guide')" style="background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 6px;border-radius:4px;font-size:9px;cursor:pointer;transition:.2s" title="Edit prompt">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button onclick="wfGenSingle('guide')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer;transition:.2s">Generate</button>
+                </div>
+              </div>
+              <div id="wfImg_guide" style="width:100%;aspect-ratio:1;background:#1e293b;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div id="wfEdit_guide" style="display:none;margin-top:6px">
+                <textarea id="wfEditPrompt_guide" rows="3" placeholder="Edit: describe changes..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea>
+                <button onclick="wfEditImage('guide')" style="background:#a78bfa;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px;transition:.2s">Re-generate with edits</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- A+ Content Section -->
+          <div style="margin-top:16px;border-top:1px solid #334155;padding-top:14px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              <span style="font-size:13px;font-weight:700;color:#fbbf24">A+ Content Images</span>
+              <span style="font-size:9px;color:#64748b">Desktop: 1464×600 | Mobile: 600×450 — FBA flow: Pain → Solution → Paradise → Close-up → Install → Warranty</span>
+              <span style="flex:1"></span>
+              <button onclick="wfToggleAplusImport()" id="btnWfAplusImportToggle" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;padding:7px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s" title="Paste an existing A+ script to override per-image prompts">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Import Script
+              </button>
+              <button onclick="wfGenerateAllAplus()" style="background:#fbbf24;color:#0f172a;border:none;padding:7px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Generate All A+
+              </button>
+              <span id="wfAplusGenStatus" style="font-size:10px"></span>
+            </div>
+            <div id="wfAplusImportPanel" style="display:none;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px;margin-bottom:10px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+                <span style="font-size:11px;font-weight:700;color:#fbbf24">Paste existing A+ script</span>
+                <span style="font-size:9px;color:#64748b">Mỗi ảnh bắt đầu bằng "Ảnh 1", "Ảnh 2"... Parser sẽ tách và map vào 6 slot theo thứ tự (Pain / Solution / Paradise / Close-up / Install / Warranty).</span>
+                <span style="flex:1"></span>
+                <button onclick="wfImportAplusScript()" style="background:#fbbf24;color:#0f172a;border:none;padding:5px 12px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer">Parse &amp; Import</button>
+                <button onclick="wfClearAplusImports()" style="background:#1e293b;color:#fca5a5;border:1px solid #475569;padding:5px 10px;border-radius:4px;font-size:10px;cursor:pointer">Clear</button>
+              </div>
+              <textarea id="wfAplusImportText" rows="8" placeholder="Ảnh 1 – Nỗi đau hằng ngày trước khi sử dụng sản phẩm&#10;Mục đích: ...&#10;Bối cảnh: ...&#10;Background: ...&#10;Màu sắc: ...&#10;Bố cục: ...&#10;Visual element: ...&#10;Text &amp; Sub-text: ...&#10;&#10;Ảnh 2 – Sản phẩm là giải pháp&#10;..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:8px 10px;border-radius:4px;font-size:10px;resize:vertical;font-family:inherit"></textarea>
+              <div id="wfAplusImportStatus" style="margin-top:6px;font-size:10px"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr;gap:10px" id="wfAplusGrid">
+              <div class="wf-img-card" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <span style="font-size:10px;font-weight:700;color:#fbbf24">1. Pain</span>
+                  <div style="display:flex;gap:3px">
+                    <button onclick="wfToggleAplusEdit(0)" style="background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 6px;border-radius:4px;font-size:9px;cursor:pointer" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                    <button onclick="wfGenAplusSingle(0)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer">Generate</button>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:2.44fr 1fr;gap:8px">
+                  <div><div style="font-size:8px;color:#64748b;margin-bottom:3px">DESKTOP (1464×600)</div><div id="wfAplus_0_desk" style="width:100%;aspect-ratio:1464/600;background:#1e293b;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+                  <div><div style="font-size:8px;color:#64748b;margin-bottom:3px">MOBILE (600×450)</div><div id="wfAplus_0_mob" style="width:100%;aspect-ratio:600/450;background:#1e293b;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+                </div>
+                <div id="wfAplusEdit_0" style="display:none;margin-top:6px;display:grid;grid-template-columns:2.44fr 1fr;gap:8px;display:none">
+                  <div><textarea id="wfAplusEditPrompt_0_desk" rows="2" placeholder="Edit desktop..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea><button onclick="wfEditAplusSingle(0,'desk')" style="background:#fbbf24;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px">Re-gen Desktop</button></div>
+                  <div><textarea id="wfAplusEditPrompt_0_mob" rows="2" placeholder="Edit mobile..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea><button onclick="wfEditAplusSingle(0,'mob')" style="background:#fbbf24;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px">Re-gen Mobile</button></div>
+                </div>
+              </div>
+              <div class="wf-img-card" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <span style="font-size:10px;font-weight:700;color:#fbbf24">2. Solution + Functions</span>
+                  <div style="display:flex;gap:3px">
+                    <button onclick="wfToggleAplusEdit(1)" style="background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 6px;border-radius:4px;font-size:9px;cursor:pointer" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                    <button onclick="wfGenAplusSingle(1)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer">Generate</button>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:2.44fr 1fr;gap:8px">
+                  <div><div style="font-size:8px;color:#64748b;margin-bottom:3px">DESKTOP (1464×600)</div><div id="wfAplus_1_desk" style="width:100%;aspect-ratio:1464/600;background:#1e293b;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+                  <div><div style="font-size:8px;color:#64748b;margin-bottom:3px">MOBILE (600×450)</div><div id="wfAplus_1_mob" style="width:100%;aspect-ratio:600/450;background:#1e293b;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+                </div>
+                <div id="wfAplusEdit_1" style="display:none;margin-top:6px;display:grid;grid-template-columns:2.44fr 1fr;gap:8px;display:none">
+                  <div><textarea id="wfAplusEditPrompt_1_desk" rows="2" placeholder="Edit desktop..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea><button onclick="wfEditAplusSingle(1,'desk')" style="background:#fbbf24;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px">Re-gen Desktop</button></div>
+                  <div><textarea id="wfAplusEditPrompt_1_mob" rows="2" placeholder="Edit mobile..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea><button onclick="wfEditAplusSingle(1,'mob')" style="background:#fbbf24;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px">Re-gen Mobile</button></div>
+                </div>
+              </div>
+              <div class="wf-img-card" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <span style="font-size:10px;font-weight:700;color:#fbbf24">3. Paradise (Benefits)</span>
+                  <div style="display:flex;gap:3px">
+                    <button onclick="wfToggleAplusEdit(2)" style="background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 6px;border-radius:4px;font-size:9px;cursor:pointer" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                    <button onclick="wfGenAplusSingle(2)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer">Generate</button>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:2.44fr 1fr;gap:8px">
+                  <div><div style="font-size:8px;color:#64748b;margin-bottom:3px">DESKTOP (1464×600)</div><div id="wfAplus_2_desk" style="width:100%;aspect-ratio:1464/600;background:#1e293b;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+                  <div><div style="font-size:8px;color:#64748b;margin-bottom:3px">MOBILE (600×450)</div><div id="wfAplus_2_mob" style="width:100%;aspect-ratio:600/450;background:#1e293b;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+                </div>
+                <div id="wfAplusEdit_2" style="display:none;margin-top:6px;display:grid;grid-template-columns:2.44fr 1fr;gap:8px;display:none">
+                  <div><textarea id="wfAplusEditPrompt_2_desk" rows="2" placeholder="Edit desktop..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea><button onclick="wfEditAplusSingle(2,'desk')" style="background:#fbbf24;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px">Re-gen Desktop</button></div>
+                  <div><textarea id="wfAplusEditPrompt_2_mob" rows="2" placeholder="Edit mobile..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea><button onclick="wfEditAplusSingle(2,'mob')" style="background:#fbbf24;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px">Re-gen Mobile</button></div>
+                </div>
+              </div>
+              <div class="wf-img-card" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <span style="font-size:10px;font-weight:700;color:#fbbf24">4. Close-up Details</span>
+                  <div style="display:flex;gap:3px">
+                    <button onclick="wfToggleAplusEdit(3)" style="background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 6px;border-radius:4px;font-size:9px;cursor:pointer" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                    <button onclick="wfGenAplusSingle(3)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer">Generate</button>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:2.44fr 1fr;gap:8px">
+                  <div><div style="font-size:8px;color:#64748b;margin-bottom:3px">DESKTOP (1464×600)</div><div id="wfAplus_3_desk" style="width:100%;aspect-ratio:1464/600;background:#1e293b;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+                  <div><div style="font-size:8px;color:#64748b;margin-bottom:3px">MOBILE (600×450)</div><div id="wfAplus_3_mob" style="width:100%;aspect-ratio:600/450;background:#1e293b;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+                </div>
+                <div id="wfAplusEdit_3" style="display:none;margin-top:6px;display:grid;grid-template-columns:2.44fr 1fr;gap:8px;display:none">
+                  <div><textarea id="wfAplusEditPrompt_3_desk" rows="2" placeholder="Edit desktop..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea><button onclick="wfEditAplusSingle(3,'desk')" style="background:#fbbf24;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px">Re-gen Desktop</button></div>
+                  <div><textarea id="wfAplusEditPrompt_3_mob" rows="2" placeholder="Edit mobile..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea><button onclick="wfEditAplusSingle(3,'mob')" style="background:#fbbf24;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px">Re-gen Mobile</button></div>
+                </div>
+              </div>
+              <div class="wf-img-card" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <span style="font-size:10px;font-weight:700;color:#fbbf24">5. Installation Guide</span>
+                  <div style="display:flex;gap:3px">
+                    <button onclick="wfToggleAplusEdit(4)" style="background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 6px;border-radius:4px;font-size:9px;cursor:pointer" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                    <button onclick="wfGenAplusSingle(4)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer">Generate</button>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:2.44fr 1fr;gap:8px">
+                  <div><div style="font-size:8px;color:#64748b;margin-bottom:3px">DESKTOP (1464×600)</div><div id="wfAplus_4_desk" style="width:100%;aspect-ratio:1464/600;background:#1e293b;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+                  <div><div style="font-size:8px;color:#64748b;margin-bottom:3px">MOBILE (600×450)</div><div id="wfAplus_4_mob" style="width:100%;aspect-ratio:600/450;background:#1e293b;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+                </div>
+                <div id="wfAplusEdit_4" style="display:none;margin-top:6px;display:grid;grid-template-columns:2.44fr 1fr;gap:8px;display:none">
+                  <div><textarea id="wfAplusEditPrompt_4_desk" rows="2" placeholder="Edit desktop..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea><button onclick="wfEditAplusSingle(4,'desk')" style="background:#fbbf24;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px">Re-gen Desktop</button></div>
+                  <div><textarea id="wfAplusEditPrompt_4_mob" rows="2" placeholder="Edit mobile..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea><button onclick="wfEditAplusSingle(4,'mob')" style="background:#fbbf24;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px">Re-gen Mobile</button></div>
+                </div>
+              </div>
+              <div class="wf-img-card" style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <span style="font-size:10px;font-weight:700;color:#fbbf24">6. Warranty / Care</span>
+                  <div style="display:flex;gap:3px">
+                    <button onclick="wfToggleAplusEdit(5)" style="background:#1e293b;color:#64748b;border:1px solid #334155;padding:3px 6px;border-radius:4px;font-size:9px;cursor:pointer" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                    <button onclick="wfGenAplusSingle(5)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer">Generate</button>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:2.44fr 1fr;gap:8px">
+                  <div><div style="font-size:8px;color:#64748b;margin-bottom:3px">DESKTOP (1464×600)</div><div id="wfAplus_5_desk" style="width:100%;aspect-ratio:1464/600;background:#1e293b;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+                  <div><div style="font-size:8px;color:#64748b;margin-bottom:3px">MOBILE (600×450)</div><div id="wfAplus_5_mob" style="width:100%;aspect-ratio:600/450;background:#1e293b;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div></div>
+                </div>
+                <div id="wfAplusEdit_5" style="display:none;margin-top:6px;display:grid;grid-template-columns:2.44fr 1fr;gap:8px;display:none">
+                  <div><textarea id="wfAplusEditPrompt_5_desk" rows="2" placeholder="Edit desktop..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea><button onclick="wfEditAplusSingle(5,'desk')" style="background:#fbbf24;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px">Re-gen Desktop</button></div>
+                  <div><textarea id="wfAplusEditPrompt_5_mob" rows="2" placeholder="Edit mobile..." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:5px 7px;border-radius:4px;font-size:9px;resize:vertical;font-family:inherit"></textarea><button onclick="wfEditAplusSingle(5,'mob')" style="background:#fbbf24;color:#0f172a;border:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:600;cursor:pointer;margin-top:3px">Re-gen Mobile</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button onclick="wfNextStep('wf-s4')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">← Back</button>
+            <button onclick="wfNextStep('wf-gallery')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">View Gallery →</button>
+            <button onclick="wfDownloadAll()" style="background:#22c55e;color:#0f172a;border:none;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s;margin-left:auto">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download All
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GALLERY: All Generated Images -->
+      <div id="wf-gallery" class="wf-panel" style="display:none">
+        <div class="panel" style="border:1px solid #a78bfa40">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span style="font-size:13px;font-weight:700;color:#a78bfa">Image Gallery</span>
+            <span style="font-size:9px;color:#64748b">All generated listing images</span>
+          </div>
+          <!-- Current session images -->
+          <div style="font-size:10px;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Current Session</div>
+          <div id="wfGalleryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:16px">
+            <div style="text-align:center;color:#475569;font-size:11px;padding:30px 20px;grid-column:1/-1">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5" style="margin-bottom:6px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <div>Generated images appear here after B5</div>
+            </div>
+          </div>
+
+          <!-- Saved runs from disk -->
+          <div style="display:flex;align-items:center;gap:8px;margin-top:12px;margin-bottom:6px">
+            <span style="font-size:10px;font-weight:700;color:#fbbf24;text-transform:uppercase;letter-spacing:.5px">Saved Runs</span>
+            <button onclick="wfLoadGallery()" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:3px 8px;border-radius:4px;font-size:9px;cursor:pointer">Refresh</button>
+            <span id="wfGalleryRunsStatus" style="font-size:9px;color:#64748b"></span>
+          </div>
+          <div id="wfGalleryRuns" style="display:flex;flex-direction:column;gap:8px">
+            <div style="text-align:center;color:#475569;font-size:11px;padding:20px">Loading saved runs...</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <button onclick="wfNextStep('wf-s5')" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">← Back to Generate</button>
+            <button onclick="wfDownloadAll()" style="background:#22c55e;color:#0f172a;border:none;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s;margin-left:auto">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download All
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TAB 9: Custom Image — freeform generator -->
+<div id="t-custom" class="tc">
+  <!-- AMAZON CUSTOMIZE IMPORT -->
+  <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:14px;margin:14px 14px 0 14px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span style="font-size:12px;font-weight:700;color:#fbbf24;text-transform:uppercase;letter-spacing:.5px">Import from Amazon Customize</span>
+      <span style="font-size:10px;color:#64748b">Paste POD product URL → scrape all customization fields (sizes, colors, fonts, swatches, text inputs)</span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+      <input type="text" id="custAmzUrl" placeholder="https://www.amazon.com/.../dp/..." style="flex:1;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:7px 10px;border-radius:5px;font-size:10px;font-family:'Fira Code',monospace">
+      <button onclick="custAmzScrape(false)" id="custAmzScrapeBtn" style="background:#fbbf24;color:#0f172a;border:none;padding:7px 14px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;transition:.2s">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Scrape Customize
+      </button>
+      <button onclick="custAmzScrape(true)" id="custAmzScrapeDebugBtn" title="Opens Edge visible full-size with DevTools auto-open, keeps browser open 120s after scrape so you can inspect DOM manually" style="background:#334155;color:#fbbf24;border:1px solid #fbbf2460;padding:7px 12px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;transition:.2s">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Debug (open Edge)
+      </button>
+      <span id="custAmzStatus" style="font-size:10px;color:#64748b"></span>
+    </div>
+    <div id="custAmzSections" style="margin-top:10px"></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:14px;padding:14px">
+    <!-- LEFT: controls -->
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:14px">
+      <div style="font-size:12px;font-weight:700;color:#a78bfa;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Prompt
+      </div>
+      <textarea id="custImgPrompt" placeholder="Describe the image you want to generate..." style="width:100%;min-height:140px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:10px;border-radius:6px;font-size:11px;font-family:'Fira Code',monospace;resize:vertical"></textarea>
+
+      <div style="font-size:12px;font-weight:700;color:#a78bfa;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.5px">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Reference Images <span id="custImgRefCount" style="font-size:9px;color:#64748b;font-weight:400">(0)</span>
+      </div>
+      <div id="custImgRefs" style="display:flex;flex-wrap:wrap;gap:6px;min-height:72px;padding:6px;background:#1e293b;border:1px dashed #334155;border-radius:6px;margin-bottom:8px">
+        <div id="custImgRefsEmpty" style="color:#64748b;font-size:10px;padding:20px;width:100%;text-align:center">No reference images yet</div>
+      </div>
+      <label style="display:inline-block;background:#334155;color:#e2e8f0;padding:6px 12px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;transition:.2s">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload refs
+        <input type="file" accept="image/*" multiple style="display:none" onchange="custImgAddRefs(event)">
+      </label>
+      <button onclick="custImgClearRefs()" style="background:transparent;color:#94a3b8;border:1px solid #334155;padding:5px 10px;border-radius:5px;font-size:10px;margin-left:6px;cursor:pointer;transition:.2s">Clear all</button>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+        <div>
+          <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Model</label>
+          <select id="custImgModel" style="width:100%;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:5px;font-size:10px;font-family:'Fira Code',monospace;cursor:pointer">
+            <optgroup label="Google — Gemini Native">
+              <option value="gemini-3.1-flash-image-preview">Nano Banana 2 (fast)</option>
+              <option value="gemini-3-pro-image-preview">Nano Banana Pro (studio)</option>
+              <option value="gemini-2.5-flash-image">Nano Banana</option>
+            </optgroup>
+            <optgroup label="Google — Imagen 4">
+              <option value="imagen-4.0-ultra-generate-001">Imagen 4 Ultra</option>
+              <option value="imagen-4.0-generate-001">Imagen 4 Standard</option>
+              <option value="imagen-4.0-fast-generate-001">Imagen 4 Fast</option>
+            </optgroup>
+            <optgroup label="OpenAI — GPT Image">
+              <option value="gpt-image-2">GPT Image 2</option>
+              <option value="gpt-image-1.5">GPT Image 1.5</option>
+              <option value="gpt-image-1">GPT Image 1</option>
+              <option value="gpt-image-1-mini">GPT Image 1 Mini</option>
+            </optgroup>
+            <optgroup label="v98store — GPT Image (proxy)">
+              <option value="gpt-image-2-v98">GPT Image 2 — v98store source</option>
+            </optgroup>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Aspect Ratio</label>
+          <select id="custImgAspect" style="width:100%;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:5px;font-size:10px;font-family:'Fira Code',monospace;cursor:pointer">
+            <option value="1:1">1:1 Square</option>
+            <option value="16:9">16:9 Landscape</option>
+            <option value="9:16">9:16 Portrait</option>
+            <option value="4:3">4:3</option>
+            <option value="3:4">3:4</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Resolution</label>
+          <select id="custImgResolution" style="width:100%;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:5px;font-size:10px;font-family:'Fira Code',monospace;cursor:pointer">
+            <option value="1K">1K</option>
+            <option value="2K" selected>2K</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:10px;color:#94a3b8;display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Count</label>
+          <input type="number" id="custImgCount" value="1" min="1" max="4" style="width:100%;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:6px 8px;border-radius:5px;font-size:10px;font-family:'Fira Code',monospace">
+        </div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button onclick="custImgGenerate()" id="custImgGenBtn" style="background:#a78bfa;color:#0f172a;border:none;padding:8px 18px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;transition:.2s">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Generate
+        </button>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none;font-size:10px;color:#94a3b8" title="When ON: each ref image runs in its own job → output count = refs × Count. When OFF: all refs are passed as multimodal context to a single job (default).">
+          <input type="checkbox" id="custImgFanoutRefs" style="width:13px;height:13px;accent-color:#a78bfa;cursor:pointer">
+          Process each ref separately
+        </label>
+        <span id="custImgStatus" style="font-size:10px;color:#64748b"></span>
+      </div>
+      <div style="margin-top:10px;font-size:9px;color:#64748b;line-height:1.5">
+        Uses the API keys from <b>Listing Images → Config</b>. Reference images are passed as multimodal inputs for Gemini Native and GPT Image (via /edits endpoint). Imagen + DALL-E ignore references.
+      </div>
+    </div>
+
+    <!-- RIGHT: output history -->
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:14px;min-height:500px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:12px;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:.5px">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Output <span id="custImgOutCount" style="font-size:9px;color:#64748b;font-weight:400">(0)</span>
+        </div>
+        <button onclick="custImgClearOutput()" style="background:transparent;color:#94a3b8;border:1px solid #334155;padding:4px 8px;border-radius:5px;font-size:9px;cursor:pointer;transition:.2s">Clear</button>
+      </div>
+      <div id="custImgBulkBar" style="display:none;background:#1e1b4b;border:1px solid #6366f1;border-radius:8px;padding:10px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          <span style="font-size:11px;font-weight:700;color:#a78bfa">Bulk Redesign</span>
+          <span style="font-size:10px;color:#94a3b8"><b id="custImgBulkCount">0</b> ảnh đã chọn — nhập 1 prompt → AI sẽ chỉnh từng ảnh và trả về đủ số lượng (giữ layout/palette gốc).</span>
+          <span style="flex:1"></span>
+          <button onclick="custImgBulkSelectAll()" style="background:#1e293b;color:#94a3b8;border:1px solid #475569;padding:4px 9px;border-radius:4px;font-size:10px;cursor:pointer">Select All</button>
+          <button onclick="custImgBulkClearSelection()" style="background:#1e293b;color:#94a3b8;border:1px solid #475569;padding:4px 9px;border-radius:4px;font-size:10px;cursor:pointer">Clear Selection</button>
+          <button onclick="custImgBulkRedesign()" id="custImgBulkBtn" style="background:#a78bfa;color:#0f172a;border:none;padding:5px 14px;border-radius:4px;font-size:10px;font-weight:700;cursor:pointer">Apply to Selected</button>
+        </div>
+        <textarea id="custImgBulkPrompt" rows="2" placeholder="Ví dụ: Đổi text trên ảnh thành &quot;Built for Modern Living&quot;. Giữ nguyên bố cục, màu, font." style="width:100%;background:#1e293b;border:1px solid #475569;color:#e2e8f0;padding:8px 10px;border-radius:4px;font-size:10px;resize:vertical;font-family:inherit"></textarea>
+        <div id="custImgBulkStatus" style="margin-top:6px;font-size:10px"></div>
+      </div>
+      <div id="custImgOutput" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+        <div id="custImgOutputEmpty" style="color:#64748b;font-size:11px;padding:60px 20px;text-align:center;grid-column:1/-1">No images generated yet. Fill in the prompt and click Generate.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: Bulk file -->
+<div id="t-bulkfile" class="tc">
+  <div style="padding:14px">
+
+    <!-- STEP 1: Upload template -->
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:14px;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;color:#fbbf24;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Step 1 — Upload Amazon Flat File template
+      </div>
+      <label for="bfFile" id="bfDropzone" style="display:block;border:2px dashed #475569;border-radius:8px;padding:24px;text-align:center;cursor:pointer;transition:all .2s ease-out;background:#1e293b40" onmouseover="this.style.borderColor='#fbbf24';this.style.background='#fbbf2410'" onmouseout="this.style.borderColor='#475569';this.style.background='#1e293b40'">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 6px;display:block"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <div style="font-size:11px;color:#e2e8f0;font-weight:600;margin-bottom:2px;font-family:'Fira Sans',sans-serif">Click hoặc kéo thả file .xlsx</div>
+        <div style="font-size:9px;color:#64748b;font-family:'Fira Sans',sans-serif">Amazon Listing Flat File template (Seller Central)</div>
+        <input type="file" id="bfFile" accept=".xlsx,.xls" style="display:none" onchange="bfOnUpload(event)">
+      </label>
+      <div id="bfFileInfo" style="display:none;margin-top:10px;font-size:11px;color:#94a3b8;font-family:'Fira Sans',sans-serif"></div>
+
+      <!-- Sheet + header row controls -->
+      <div id="bfSettings" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid #1e293b;align-items:center;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px">
+          <label style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;font-family:'Fira Sans',sans-serif">Sheet</label>
+          <select id="bfSheetSel" onchange="bfReparse()" style="background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:4px 8px;border-radius:4px;font-size:11px;cursor:pointer;font-family:'Fira Sans',sans-serif"></select>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <label style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;font-family:'Fira Sans',sans-serif">Header row</label>
+          <input id="bfHeaderRow" type="number" value="3" min="1" max="20" style="width:60px;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:4px 8px;border-radius:4px;font-size:11px;font-family:'Fira Code',monospace">
+          <button onclick="bfReparse()" style="background:#334155;color:#e2e8f0;border:none;padding:4px 10px;border-radius:4px;font-size:10px;cursor:pointer;font-family:'Fira Sans',sans-serif;transition:all .2s ease-out" onmouseover="this.style.background='#475569'" onmouseout="this.style.background='#334155'">Re-parse</button>
+        </div>
+        <div id="bfDetected" style="font-size:10px;color:#22c55e;font-family:'Fira Code',monospace;margin-left:auto"></div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Fields setup -->
+    <div id="bfWorkArea" style="display:none;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:14px">
+      <!-- LEFT: Fixed fields -->
+      <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:14px">
+        <div style="font-size:12px;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;display:flex;align-items:center;gap:6px">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Step 2A — Fixed fields
+        </div>
+        <div style="font-size:10px;color:#64748b;margin-bottom:8px;font-family:'Fira Sans',sans-serif">Tick + điền value → áp dụng cho TẤT CẢ sản phẩm. Field nào không tick → để cho variable input bên phải.</div>
+        <div style="display:flex;gap:6px;margin-bottom:8px">
+          <input id="bfFixedFilter" placeholder="Filter fields..." oninput="bfRender()" style="flex:1;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:5px 8px;border-radius:4px;font-size:11px;font-family:'Fira Sans',sans-serif">
+          <button onclick="bfUncheckAllFixed()" title="Bỏ tick toàn bộ" style="background:transparent;color:#94a3b8;border:1px solid #334155;padding:4px 10px;border-radius:4px;font-size:10px;cursor:pointer;font-family:'Fira Sans',sans-serif;transition:all .2s ease-out" onmouseover="this.style.borderColor='#ef4444';this.style.color='#ef4444'" onmouseout="this.style.borderColor='#334155';this.style.color='#94a3b8'">Clear</button>
+        </div>
+        <div id="bfFixedList" style="max-height:60vh;overflow-y:auto;padding-right:4px"></div>
+      </div>
+
+      <!-- RIGHT: Per-product table -->
+      <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:14px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <div style="font-size:12px;font-weight:700;color:#06b6d4;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:6px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+            Step 2B — Per-product rows
+          </div>
+          <span id="bfRowCount" style="font-size:10px;color:#64748b;font-family:'Fira Code',monospace;margin-left:auto">0 products</span>
+        </div>
+        <div style="font-size:10px;color:#64748b;margin-bottom:8px;font-family:'Fira Sans',sans-serif">Mỗi row = 1 sản phẩm. Chỉ hiện những field KHÔNG tick fixed bên trái.</div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+          <button onclick="bfAddRow()" style="background:#06b6d4;color:#0f172a;border:none;padding:5px 12px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Fira Sans',sans-serif;transition:all .2s ease-out" onmouseover="this.style.boxShadow='0 0 8px #06b6d4aa'" onmouseout="this.style.boxShadow=''">+ Add product</button>
+          <button onclick="bfAddRows(5)" style="background:transparent;color:#06b6d4;border:1px solid #06b6d4;padding:5px 10px;border-radius:4px;font-size:10px;cursor:pointer;font-family:'Fira Sans',sans-serif">+5</button>
+          <button onclick="bfAddRows(10)" style="background:transparent;color:#06b6d4;border:1px solid #06b6d4;padding:5px 10px;border-radius:4px;font-size:10px;cursor:pointer;font-family:'Fira Sans',sans-serif">+10</button>
+          <button onclick="bfClearRows()" style="background:transparent;color:#94a3b8;border:1px solid #334155;padding:5px 10px;border-radius:4px;font-size:10px;cursor:pointer;font-family:'Fira Sans',sans-serif;transition:all .2s ease-out" onmouseover="this.style.borderColor='#ef4444';this.style.color='#ef4444'" onmouseout="this.style.borderColor='#334155';this.style.color='#94a3b8'">Clear all</button>
+        </div>
+        <div id="bfTableWrap" style="overflow:auto;max-height:60vh;border:1px solid #1e293b;border-radius:6px">
+          <table id="bfTable" style="border-collapse:collapse;font-size:11px;width:max-content;min-width:100%">
+            <thead></thead><tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Generate -->
+    <div id="bfGenerate" style="display:none;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:14px">
+      <div style="font-size:12px;font-weight:700;color:#22c55e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Step 3 — Generate xlsx
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <label style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;font-family:'Fira Sans',sans-serif">Output filename</label>
+        <input id="bfOutName" type="text" value="bulkfile_filled.xlsx" style="flex:1;min-width:240px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:6px 10px;border-radius:4px;font-size:11px;font-family:'Fira Code',monospace">
+        <button onclick="bfGenerate()" style="background:#22c55e;color:#0f172a;border:none;padding:8px 20px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Fira Sans',sans-serif;transition:all .2s ease-out" onmouseover="this.style.boxShadow='0 0 12px #22c55eaa'" onmouseout="this.style.boxShadow=''">Generate &amp; Download</button>
+      </div>
+      <div id="bfGenStatus" style="margin-top:8px;font-size:11px;font-family:'Fira Sans',sans-serif"></div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+#bfTable th{background:#1e293b;color:#7dd3fc;padding:6px 10px;text-align:left;border-bottom:2px solid #334155;font-size:10px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;position:sticky;top:0;z-index:1;font-family:'Fira Sans',sans-serif}
+#bfTable td{padding:0;border-bottom:1px solid #1e293b;border-right:1px solid #1e293b;vertical-align:middle}
+#bfTable td input{width:100%;min-width:120px;background:transparent;border:none;color:#e2e8f0;padding:5px 8px;font-size:11px;font-family:'Fira Code',monospace;outline:none;transition:all .2s ease-out}
+#bfTable td input:focus-visible{background:#1e293b;outline:2px solid #6366f1;outline-offset:-2px}
+#bfTable td input:hover{background:#1e293b80}
+#bfTable tr:hover td{background:#1e293b55}
+#bfFixedList::-webkit-scrollbar,#bfTableWrap::-webkit-scrollbar{width:6px;height:6px}
+#bfFixedList::-webkit-scrollbar-thumb,#bfTableWrap::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+.bf-fixed-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #1e293b;transition:all .2s ease-out}
+.bf-fixed-row:hover{background:#1e293b40}
+.bf-fixed-row label{flex:1;font-size:11px;color:#e2e8f0;cursor:pointer;font-family:'Fira Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bf-fixed-row input[type=checkbox]{cursor:pointer;accent-color:#a78bfa}
+.bf-fixed-row input[type=text]{flex:0 0 200px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:4px 8px;border-radius:4px;font-size:11px;font-family:'Fira Code',monospace;transition:all .2s ease-out}
+.bf-fixed-row input[type=text]:focus-visible{outline:2px solid #6366f1;outline-offset:-2px}
+.bf-fixed-row input[type=text]:disabled{opacity:.4;cursor:not-allowed}
+</style>
+
+<style>
+.tb{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.tb th{background:#1e293b;color:#7dd3fc;padding:6px 8px;text-align:left;border-bottom:2px solid #334155;font-size:10px;position:sticky;top:0;z-index:1}
+.tb td{padding:5px 8px;border-bottom:1px solid #1e293b}.tb tr:hover{background:#1e293b55}
+.r{color:#fca5a5;font-weight:600}.g{color:#6ee7b7;font-weight:600}.y{color:#fbbf24;font-weight:600}.b{color:#38bdf8;font-weight:600}
+.sec{font-size:14px;font-weight:700;padding:8px 0;border-bottom:2px solid #334155;margin:14px 0 8px}
+.card{background:#1e293b;border-radius:10px;margin-bottom:10px;border:1px solid #334155;overflow:hidden}
+.chdr{padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.chdr:hover{background:#263147}.chdr h3{font-size:12px;margin:0}
+.cbody{padding:0 14px 12px;display:none}.card.open .cbody{display:block}
+.ai{background:#0f172a;border-radius:6px;padding:10px;margin-bottom:6px;border-left:3px solid #334155}
+.ai.rb{border-left-color:#ef4444}.ai.yb{border-left-color:#fbbf24}.ai.bb{border-left-color:#38bdf8}.ai.gb{border-left-color:#6ee7b7}
+.ai .at{font-weight:600;font-size:11px;margin-bottom:3px}.ai .ar{font-size:10px;color:#94a3b8}
+.ai .why{font-size:10px;color:#38bdf8;margin-top:4px;padding:4px 8px;background:#1e3a5f33;border-radius:4px;border-left:2px solid #38bdf8}
+.br{display:flex;gap:6px;margin-top:6px}.bx{flex:1;padding:5px 8px;border-radius:5px;font-size:10px}
+.bf{background:#7f1d1d;color:#fca5a5}.aft{background:#064e3b;color:#6ee7b7}
+.bdg{display:inline-block;padding:2px 6px;border-radius:3px;font-size:9px;font-weight:600;margin-left:4px}
+.bdg-r{background:#7f1d1d;color:#fca5a5}.bdg-g{background:#064e3b;color:#6ee7b7}.bdg-y{background:#713f12;color:#fbbf24}.bdg-b{background:#1e3a5f;color:#38bdf8}
+.mode-tag{display:inline-block;padding:2px 6px;border-radius:3px;font-size:9px;font-weight:700}
+.mt-test{background:#1e3a5f;color:#38bdf8}.mt-scale{background:#064e3b;color:#6ee7b7}.mt-maintain{background:#713f12;color:#fbbf24}.mt-archive{background:#7f1d1d;color:#fca5a5}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:11px;color:#94a3b8;margin-bottom:4px;font-weight:600}
+.input,.textarea{width:100%;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:8px 10px;color:#e2e8f0;font-size:12px;font-family:inherit}
+.textarea{min-height:80px;resize:vertical}.input:focus,.textarea:focus{outline:none;border-color:#38bdf8}
+.btn{padding:8px 16px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-primary{background:#38bdf8;color:#0f172a}.btn-primary:hover{background:#7dd3fc}
+.btn-sm{padding:4px 10px;font-size:10px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.col{flex:1;min-width:300px}
+.tl{display:flex;margin:14px 0}.ts{flex:1;text-align:center;padding:8px 4px}
+.tn{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;margin-bottom:3px}
+</style>
+<style>
+.ts.now .tn{background:#38bdf8;color:#0f172a}.ts.wait .tn{background:#713f12;color:#fbbf24}.ts.later .tn{background:#334155;color:#94a3b8}
+.ts .tlab{font-size:9px;color:#94a3b8}
+.proj-bar{display:flex;height:24px;border-radius:4px;overflow:hidden;margin:4px 0}
+.proj-seg{display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600}
+.panel{background:#1e293b;border-radius:8px;padding:12px;border:1px solid #334155;margin-bottom:10px}
+.panel-title{font-size:12px;font-weight:700;margin-bottom:6px}
+.tracker-row{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #1e293b}
+.tracker-check{width:18px;height:18px;border-radius:4px;border:2px solid #334155;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tracker-check.done{background:#22c55e;border-color:#22c55e;color:#0f172a;font-size:10px}
+.tracker-action{flex:1;font-size:11px}
+.scroll-y{max-height:400px;overflow-y:auto}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+.btn-danger{background:#ef4444;color:#fff}.btn-danger:hover{background:#f87171}
+/* Star Rating */
+.star-rating{display:inline-flex;gap:1px;align-items:center;cursor:default}
+.star-rating svg{transition:all .2s ease-out}
+.star-rating[title]{cursor:help}
+.star-hint{font-size:9px;margin-left:4px;font-weight:500;white-space:nowrap}
+/* Alert Banner */
+.alert-banner{background:linear-gradient(90deg,#1a0505,#2a0a0a);border:1px solid #ef4444;border-left:4px solid #ef4444;border-radius:8px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;animation:alertPulse 3s ease-in-out infinite}
+.alert-banner .alert-icon{flex-shrink:0;width:20px;height:20px}
+.alert-banner .alert-text{flex:1;font-size:11px;color:#fca5a5}
+.alert-banner .alert-btn{background:#ef4444;color:#fff;border:none;padding:4px 10px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;transition:all .2s ease-out;white-space:nowrap}
+.alert-banner .alert-btn:hover{background:#f87171}
+@keyframes alertPulse{0%,100%{border-color:#ef4444}50%{border-color:#f87171}}
+/* Toast */
+#toastContainer{position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:6px;max-width:340px}
+.toast{background:#1e293b;border:1px solid #475569;border-radius:8px;padding:10px 12px;display:flex;align-items:flex-start;gap:8px;animation:toastIn .3s ease-out;box-shadow:0 4px 20px rgba(0,0,0,.5);transition:all .2s ease-out}
+.toast.warn{border-color:#f59e0b}.toast.err{border-color:#ef4444}
+.toast-icon{flex-shrink:0;width:16px;height:16px;margin-top:1px}
+.toast-body{flex:1;font-size:10px;color:#e2e8f0;line-height:1.4}
+.toast-body b{color:#fbbf24}
+.toast-close{background:none;border:none;color:#64748b;font-size:14px;cursor:pointer;padding:0 2px;line-height:1;transition:color .15s}
+.toast-close:hover{color:#e2e8f0}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+/* Advisor Panel */
+.advisor-panel{background:linear-gradient(135deg,#0f172a,#1e293b);border:1px solid #334155;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.advisor-title{font-size:12px;font-weight:700;color:#fbbf24;margin-bottom:8px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.advisor-title:hover{color:#fde68a}
+.advisor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.advisor-card{background:#0f172a;border-radius:6px;padding:8px 10px;border-left:3px solid #334155;transition:all .2s ease-out}
+.advisor-card:hover{background:#1e293b}
+.advisor-card.priority{border-left-color:#ef4444}.advisor-card.scale{border-left-color:#22c55e}
+.advisor-card.missing{border-left-color:#f59e0b}.advisor-card.quickwin{border-left-color:#6366f1}
+.advisor-card .ac-title{font-size:10px;font-weight:700;margin-bottom:2px}
+.advisor-card .ac-desc{font-size:9px;color:#94a3b8;line-height:1.3}
+@media(prefers-reduced-motion:reduce){.alert-banner,.toast,.advisor-card{animation:none!important;transition:none!important}}
+</style>
+<style id="modern-theme">
+/* ===== Modern Theme v2 — visual override layer only (no layout/logic changes) ===== */
+:root{
+  --bg:#070b14;--surface:#121b30;--surface-2:#0e1626;
+  --bd:#243049;--bd-hi:#3b4a6b;
+  --txt:#e6edf7;--txt-2:#94a3b8;--txt-3:#64748b;
+  --primary:#6366f1;--secondary:#3b82f6;--accent:#38bdf8;--cta:#F59E0B;
+  --ok:#22c55e;--bad:#ef4444;
+  --shadow-1:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.55);
+}
+html{scrollbar-color:#26324d transparent}
+body{
+  font-family:'Fira Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:
+    radial-gradient(1100px 600px at 12% -8%,rgba(99,102,241,.09),transparent 60%),
+    radial-gradient(900px 520px at 88% -8%,rgba(56,189,248,.07),transparent 55%),
+    var(--bg);
+  color:var(--txt);
+}
+::selection{background:rgba(99,102,241,.35)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#26324d;border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#33425f}
+*:focus-visible{outline:2px solid rgba(99,102,241,.8);outline-offset:1px}
+
+/* Header */
+.hdr{border-bottom:1px solid var(--bd);padding:10px 0 12px}
+.hdr h1{
+  font-size:20px;font-weight:800;letter-spacing:2px;
+  background:linear-gradient(90deg,#7dd3fc,#818cf8 55%,#c084fc);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* Tab bar — glassy segmented control */
+.tab-bar{background:rgba(17,26,46,.72);border:1px solid var(--bd);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:12px;padding:4px;gap:4px}
+.tab-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;min-height:38px;border-radius:9px;color:var(--txt-3);transition:all .2s ease-out}
+.tab-btn svg{width:14px;height:14px;flex:0 0 auto}
+.tab-btn:hover{color:var(--txt);background:rgba(99,102,241,.12)}
+.tab-btn.active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;box-shadow:0 2px 12px -2px rgba(99,102,241,.55)}
+
+/* KPI pills */
+.kp{background:linear-gradient(180deg,var(--surface),var(--surface-2));border:1px solid var(--bd);border-radius:10px;box-shadow:var(--shadow-1);transition:border-color .2s ease-out,box-shadow .2s ease-out}
+.kp:hover{border-color:var(--bd-hi);box-shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -10px rgba(99,102,241,.25)}
+.kp .v{font-family:'Fira Code',monospace;font-variant-numeric:tabular-nums;text-shadow:0 0 10px rgba(56,189,248,.35)}
+.kp.red .v{text-shadow:0 0 10px rgba(252,165,165,.3)}
+.kp.grn .v{text-shadow:0 0 10px rgba(110,231,183,.3)}
+.kp.yel .v{text-shadow:0 0 10px rgba(251,191,36,.3)}
+.kp .l{text-transform:uppercase;letter-spacing:.5px}
+
+/* Cards & panels */
+.card,.panel,.advisor-panel{background:linear-gradient(180deg,#131c31,#0f1728);border:1px solid var(--bd);box-shadow:var(--shadow-1);transition:border-color .2s ease-out}
+.card{border-radius:14px}
+.card:hover,.panel:hover{border-color:#33415f}
+.chdr{transition:background .2s ease-out}
+.chdr:hover{background:rgba(99,102,241,.08)}
+.sec{border-bottom:1px solid var(--bd);letter-spacing:.3px}
+
+/* Tables */
+.tb th{background:rgba(13,20,36,.95);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-transform:uppercase;letter-spacing:.5px;font-family:'Fira Sans',sans-serif}
+.tb td{font-variant-numeric:tabular-nums}
+.tb tbody tr:nth-child(even){background:rgba(255,255,255,.015)}
+.tb tr:hover,.tb tbody tr:nth-child(even):hover{background:rgba(56,189,248,.07)}
+
+/* Buttons */
+.btn{border-radius:8px;transition:all .2s ease-out}
+.btn-primary{background:linear-gradient(135deg,#7dd3fc,#38bdf8);color:#062033;box-shadow:0 2px 10px -2px rgba(56,189,248,.4)}
+.btn-primary:hover{background:linear-gradient(135deg,#a5e3ff,#5cc9fa);box-shadow:0 4px 16px -4px rgba(56,189,248,.6)}
+.btn-danger{box-shadow:0 2px 10px -2px rgba(239,68,68,.35)}
+
+/* Forms */
+.form-group label{text-transform:uppercase;letter-spacing:.5px;font-size:10px}
+.input,.textarea{background:#0b1322;border-color:var(--bd);border-radius:8px;transition:border-color .2s ease-out,box-shadow .2s ease-out}
+.input:focus,.textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+
+/* Badges → pills */
+.bdg{border-radius:999px;padding:2px 8px}
+.mode-tag{border-radius:999px;padding:2px 8px}
+
+/* Toasts — glass */
+.toast{background:rgba(20,29,48,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:10px}
+
+/* Advisor cards */
+.advisor-card{border-radius:8px}
+
+/* ===== Motion polish — transform/opacity only, GPU-friendly ===== */
+:root{--ease-out-soft:cubic-bezier(.22,1,.36,1)}
+html{scroll-behavior:smooth}
+
+/* Smoother easing + slightly longer duration on interactive elements */
+.btn,.tab-btn,.kp,.card,.panel,.advisor-card,.chdr,.input,.textarea,.toast,.bf-fixed-row,.ie-val,.toast-close{
+  transition-timing-function:var(--ease-out-soft);
+  transition-duration:.25s;
+}
+
+/* Tab content: fade + slide-up when switching tabs */
+@keyframes tabIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.tc.active{animation:tabIn .24s var(--ease-out-soft)}
+
+/* Active tab: subtle pop */
+@keyframes tabPop{from{transform:scale(.95)}to{transform:none}}
+.tab-btn.active{animation:tabPop .2s var(--ease-out-soft)}
+
+/* Card body: ease in when a card expands */
+@keyframes bodyIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.card.open .cbody{animation:bodyIn .22s var(--ease-out-soft)}
+
+/* Press feedback — scale doesn't shift surrounding layout */
+.btn:active,.tab-btn:active{transform:scale(.97)}
+.tracker-check:active{transform:scale(.9)}
+
+/* Toast: springy slide-in (overrides default toastIn) */
+@keyframes toastSpring{
+  0%{opacity:0;transform:translateX(48px) scale(.96)}
+  65%{opacity:1;transform:translateX(-4px)}
+  100%{opacity:1;transform:none}
+}
+.toast{animation:toastSpring .38s var(--ease-out-soft)}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="/dashboard.js" defer></script>
+</body></html>

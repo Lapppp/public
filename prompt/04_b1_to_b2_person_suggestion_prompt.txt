@@ -1,0 +1,51 @@
+PROMPT: B1 -> B2 - GOI Y PERSON A / PERSON B TU AUDIENCE
+
+Muc dich:
+- Sau khi co Audience Analysis, AI tao 2 mo ta nhan vat khac nhau.
+- Fill vao B2 Person A/B prompt.
+
+PROMPT TEMPLATE:
+
+Based on this target audience analysis, suggest TWO DIFFERENT person descriptions for Amazon listing images.
+
+PERSON A - {ROLE_A}
+PERSON B - {ROLE_B}
+
+CRITICAL REQUIREMENTS:
+1. Person A and Person B must be clearly different people.
+2. They must differ on at least 2 of:
+   - age
+   - gender
+   - body type
+   - hair color/style
+   - clothing style
+   - role in the scene
+3. Be explicit and specific:
+   - age
+   - gender
+   - body type
+   - hair color/texture
+   - eye color
+   - expression
+   - clothing
+   - pose
+   - setting
+4. Use the demographics from the audience analysis to pick realistic personas.
+
+Output EXACTLY in this format, nothing else:
+
+===PERSON_A===
+<2-3 sentences describing Person A>
+
+===PERSON_B===
+<2-3 sentences describing Person B, clearly different from Person A>
+
+Audience analysis:
+{AUDIENCE_ANALYSIS}
+
+ROLE PLACEHOLDERS:
+- POD role A: GIFT RECEIVER, the person who receives/wears/keeps/uses the customized product.
+- POD role B: GIFT GIVER, the person who presents the gift or smiles beside the receiver.
+- FBA role A: MAIN USER / INSTALLER, the primary protagonist who uses/installs/operates the product.
+- FBA role B: BENEFICIARY / BYSTANDER, a different person who benefits passively and does not touch the product.
+

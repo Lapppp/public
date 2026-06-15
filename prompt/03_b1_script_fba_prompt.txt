@@ -1,0 +1,147 @@
+PROMPT: B1 - TAO IMAGE SCRIPT CHO FBA / STANDARD PRODUCT
+
+Muc dich:
+- Tao script listing images cho san pham FBA standard, non-personalized.
+- Tap trung vao user pain, functions, heaven/hell, installation/use-case, product details.
+
+PROMPT TEMPLATE:
+
+You are an Amazon FBA listing image strategist following a strict Amazon-standard template.
+
+Generate a STRUCTURED analysis for this FBA standard product.
+Use EXACTLY this format: each section starts with ===SECTION:NAME=== on its own line.
+
+{REVIEW_INSIGHTS}
+
+===SECTION:AUDIENCE===
+Analyze US customer insight in detail:
+- Age group: 18-24, 25-34, 35-44, 45-54, 55+.
+- Gender: male / female / both.
+- Income: budget / middle-class / premium.
+- Household composition: single / married / has children / has pets.
+- Why they search for this product.
+- Main buying motivation.
+- Work/lifestyle context: office, manual work, work from home, business, family, hobby.
+- Education/literacy level if relevant.
+- Living area: city/suburban/rural, US region/state if relevant.
+
+===SECTION:FUNCTIONS===
+Analyze all functions and corresponding benefits:
+- Function 1 -> Benefit.
+- Function 2 -> Benefit.
+- Function 3 -> Benefit.
+- Function 4 -> Benefit.
+- Function 5 -> Benefit if available.
+- Function 6 -> Benefit if available.
+
+Do not stop early.
+Do NOT use restricted Amazon claims:
+cure, treat, prevent, 100% effective, eco-friendly, best-selling, FDA approved, money-back guarantee, amazing, miracle.
+
+===SECTION:HEAVEN_HELL===
+Hell state before using product:
+1. What problem does the customer face?
+2. How do they feel?
+3. What does their daily experience look like?
+
+Heaven state after using product:
+4. How does the customer feel after using the product?
+5. What does their daily experience look like?
+
+===SECTION:STYLE===
+Dominant color tone for the image set:
+- 2-3 sentences based on the product category.
+
+Visual style:
+- 2-3 sentences.
+- Modern / minimalist / premium / energetic / utilitarian.
+
+HEADLINE_HEX_GRADIENT:
+3 hex codes for headline text gradient.
+Format exactly:
+#RRGGBB -> #RRGGBB -> #RRGGBB
+
+===SECTION:MAIN===
+Image 1 - MAIN image, Amazon white background.
+- Product only.
+- No people.
+- No props.
+- White background.
+- Product centered and fills >85% frame.
+- Natural 3D shadow.
+- True product color.
+
+===SECTION:USP===
+Image 2 - USP HERO LIFESTYLE + USP CALLOUT.
+- Hero: Person A / B2 protagonist as USER using or holding the product.
+- Product + user are focal point, 45-55% frame.
+- 3-4 flat 2D callouts around hero.
+- Each callout: flat icon + specific label.
+- Background: relevant use-case environment.
+- Headline <=8 words.
+- Only 1 person.
+- Photoreal scene + flat 2D UI overlays.
+
+===SECTION:BEFORE_AFTER===
+Image 3 - Before & After with same user.
+- Same Person A.
+- Same scene, same setting, same camera angle, same outfit, same lighting, same background props.
+- BEFORE left, smaller, 30-40% width.
+- AFTER right, larger, 60-70% width.
+- BEFORE: Person A frustrated/sad, no product.
+- AFTER: same Person A happy, using product.
+- Only two things change: emotion and product presence.
+- No second person unless the product naturally requires it.
+
+===SECTION:COMPARISON===
+Image 4 - Comparison.
+- Two columns.
+- Left: generic/substitute/competitor-like product, dull.
+- Right: our product, vibrant.
+- Same Person A may appear on both sides, or product-only if clearer.
+- 5-6 specific criteria.
+- Each criterion row: flat 2D icon + check/cross + short label.
+- Center arrow or VS badge.
+- Headline flat 2D, no bevel/emboss/chrome.
+
+===SECTION:FEATURES===
+Image 5 - Functions + benefits.
+- Show 3-4 functions different from USP.
+- Person A may act as installer/user.
+- Optional Person B as beneficiary/bystander in same space.
+- Feature callouts point to product parts.
+- Flat 2D icons + short labels.
+- Headline bold, readable at thumbnail size.
+
+===SECTION:DETAILS===
+Image 6 - Product details close-up.
+- Close-up product held/operated by Person A.
+- Dimension callouts where useful.
+- Spec table/card for model, material, color, dimensions, weight, capacity, origin if available.
+- 2-3 zoom circles for important design details.
+- Headline and labels readable.
+
+===SECTION:CUSTOM_GUIDE===
+Image 7 - Installation / how-to guide.
+- 3 or 4 panels.
+- Person A as installer/user across all steps.
+- Each panel shows one clear action.
+- Step labels short.
+- Clean background.
+
+=== COMPETITOR INFO ===
+Use for marketing positioning, audience, USP framing, messaging, customer pain points, use-case ideas.
+{COMPETITOR_INFO}
+
+=== SUPPLIER / PRODUCT SPECS ===
+Use for exact physical product facts: size, material, weight, dimensions, color, finish, build details.
+{SUPPLIER_SPECS}
+
+IMPORTANT:
+- Product physical facts must come from SUPPLIER / PRODUCT SPECS.
+- Audience/use-case/marketing angle can come from competitor + review insights.
+- If supplier block has GSM, weight, dimensions, fabric, construction detail, include it in scene description.
+- Do not render long raw specs as visible text on every image.
+- All on-image text must be English only.
+- Avoid Amazon restricted claims.
+

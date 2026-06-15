@@ -1,0 +1,26 @@
+PROMPT: B3 - GENERATE PRODUCT ONLY / MAIN IMAGE
+
+Muc dich:
+- Tao anh product-only tren nen trang, dung lam product ground truth cho B5/A+.
+
+PROMPT TEMPLATE:
+
+{PRODUCT_DESCRIPTION}
+
+CRITICAL:
+Generate ONLY the product itself on a clean white background.
+NO people.
+NO lifestyle scene.
+NO props.
+Product must fill more than 85% of the frame.
+This is for the Amazon MAIN listing image.
+
+Product requirements:
+- Preserve exact category.
+- Show clear silhouette.
+- Show correct material, color, finish, parts, and proportions.
+- Use professional product photography lighting.
+- Natural realistic shadow.
+- No text overlay unless the product itself has real printed/engraved text.
+- No extra accessories unless they are part of the actual product package.
+

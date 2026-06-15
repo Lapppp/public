@@ -1,0 +1,69 @@
+PROMPT: B5 - REFERENCE LOCK / PRODUCT + FACE GROUND TRUTH
+
+Muc dich:
+- Prefix chen truoc moi prompt B5 de khoa product va face.
+- Dung khi generate listing images va A+.
+
+PROMPT TEMPLATE:
+
+PRIORITY NOTICE - REFERENCE IMAGE IS GROUND TRUTH:
+If a product reference image is attached, inspect it before reading the rest of the prompt.
+The generated product category must match the reference image.
+If any text prompt conflicts with the reference image, the image wins.
+Do not swap the product for another product type.
+
+PRODUCT REFERENCE LOCK:
+- Reproduce product shape, silhouette, outline, curves, edges, and structural elements exactly.
+- Preserve proportions: width-to-height-to-depth ratio.
+- Preserve physical size relative to person/hand/environment.
+- Preserve all visible parts: handles, straps, seams, hinges, holes, rings, coils, stitching, labels, logos.
+- Do not invent parts.
+- Do not remove parts.
+- Preserve material and finish: fabric weave, acrylic gloss, metal, ceramic, wood, plastic, matte/glossy.
+- Preserve colors and pattern alignment.
+- If the angle changes, rotate the product in 3D but keep shape/proportions/parts/finish identical.
+
+PRODUCT REAL-WORLD SIZE:
+{PRODUCT_SIZE_HINT}
+Use this as the scale anchor.
+Do not enlarge the product to fill the scene.
+Use camera zoom/crop instead of physically changing product size.
+
+FACE REFERENCE LOCK:
+If Person A and/or Person B reference images are attached:
+- Treat each reference face as locked casting.
+- Copy face features faithfully.
+- Do not smooth skin.
+- Do not remove pores.
+- Do not brighten/whiten/beautify.
+- Do not slim the face.
+- Do not enlarge eyes.
+- Do not sharpen jawline.
+- Do not change skin tone, hair color, eye color, age, or body type.
+- Keep DSLR real-photo quality.
+- Avoid CGI, doll-like, plastic skin, magazine retouch, Instagram filter.
+
+ROLE MAP:
+- Product type: {PRODUCT_TYPE}
+- Person A role: {PERSON_A_ROLE}
+- Person B role: {PERSON_B_ROLE}
+
+CHARACTER CONSISTENCY:
+The same actor plays the same role across the whole listing set.
+Pose and expression may vary, but identity does not change.
+Person A and Person B must remain clearly different people.
+
+GAZE RULE:
+The main person should look straight at the camera with confident, natural expression unless the specific scene strongly requires action focus.
+Avoid blank stare, eyes off-frame, looking down, eyes closed, or dazed expression.
+
+POSE DIVERSITY:
+Across the listing set, vary pose, body language, framing, and micro-expression.
+Avoid repeating the same stiff catalog pose.
+
+Now generate this image type:
+{IMAGE_TYPE}
+
+Base prompt:
+{B4_PROMPT}
+

@@ -1,0 +1,52 @@
+PROMPT: B1 - TOM TAT CUSTOMER REVIEWS THANH INSIGHTS
+
+Muc dich:
+- Bien review raw thanh JSON insight ngan gon.
+- Dung insight nay chen vao prompt tao script B1.
+- Tat ca output values phai la tieng Anh.
+
+PROMPT TEMPLATE:
+
+Below are top customer reviews from an Amazon listing for a product.
+Analyse them and output STRICT JSON only, no markdown fences, no commentary.
+
+LANGUAGE RULE:
+ALL output values MUST BE IN ENGLISH ONLY.
+If any review text is in another language, translate the meaning/sentiment to natural fluent English.
+Do NOT preserve the original language in the output.
+Even direct quotes from reviews must be paraphrased in English while keeping the original meaning.
+JSON keys are fixed English; JSON values must all be English.
+
+Return exactly this JSON shape:
+
+{
+  "love": [
+    "3-5 short phrases, 3-7 words each, what customers love or praise"
+  ],
+  "worry": [
+    "2-3 short phrases, common complaints, sizing/quality concerns, hesitations"
+  ],
+  "use_cases": [
+    "3-5 short phrases, occasions, gift recipients, life events, daily routines"
+  ],
+  "emotional_language": [
+    "5-8 evocative phrases or 2-5 word taglines paraphrasing customer feelings"
+  ],
+  "visual_cues": [
+    "3-5 things customers mention about appearance, color, size, texture, packaging, build quality"
+  ],
+  "audience_hints": [
+    "1-3 short hints about who is buying: age range, relationship, life-stage, gender, demographic clues"
+  ],
+  "image_script_recommendations": [
+    "3-5 specific listing-image ideas directly based on what customers describe"
+  ]
+}
+
+Keep every array short and concrete.
+Translate any non-English review content into clear English.
+JSON only.
+
+=== REVIEWS ===
+{REVIEW_BLOCK}
+
